@@ -29,7 +29,7 @@ export const buildPlayRecordSections = (p = {}) => {
 
   return [
     {
-      id: 'janken', title: 'じゃんけん', icon: '✊',
+      id: 'janken', title: 'じゃんけん', img: 39,
       plays: v(minigamePlayKey('janken')),
       rows: [
         ['最大連勝数', v('janken_streak_max'), '連勝'],
@@ -39,7 +39,7 @@ export const buildPlayRecordSections = (p = {}) => {
       ],
     },
     {
-      id: 'fishing', title: '釣り', icon: '🎣',
+      id: 'fishing', title: '釣り', img: 13,
       plays: sum(minigamePlayKey('fishing'), minigamePlayKey('fishing_big')) || (caughtFish.length > 0 ? 1 : 0),
       rows: [
         ['釣った数', v('fish_caught_total'), '匹'],
@@ -50,7 +50,7 @@ export const buildPlayRecordSections = (p = {}) => {
       fish: caughtFish,
     },
     {
-      id: 'target', title: '的当て', icon: '🎯',
+      id: 'target', title: '的当て', img: 30,
       plays: sum(minigamePlayKey('target'), minigamePlayKey('target_pro')),
       rows: [
         ['中心に当てた', v('target_center_hits'), '回'],
@@ -58,7 +58,7 @@ export const buildPlayRecordSections = (p = {}) => {
       ],
     },
     {
-      id: 'mash', title: '連打', icon: '👆',
+      id: 'mash', title: '連打', img: 14,
       plays: sum(minigamePlayKey('mash'), minigamePlayKey('mash_duo')),
       rows: [
         ['連打の最高記録', v('mash_single_taps_max'), '回'],
@@ -66,7 +66,7 @@ export const buildPlayRecordSections = (p = {}) => {
       ],
     },
     {
-      id: 'dice', title: 'サイコロ', icon: '🎲',
+      id: 'dice', title: 'サイコロ', img: 40,
       plays: sum(minigamePlayKey('dice'), minigamePlayKey('dice_duo')),
       rows: [
         ['ゾロ目', v('dice_doubles'), '回'],
@@ -74,7 +74,7 @@ export const buildPlayRecordSections = (p = {}) => {
       ],
     },
     {
-      id: 'demon', title: 'デーモン', icon: '😈',
+      id: 'demon', title: 'デーモン', img: 6,
       plays: v(minigamePlayKey('demon')),
       rows: [
         ['勝ち', v('demon_wins'), '回'],
@@ -83,7 +83,7 @@ export const buildPlayRecordSections = (p = {}) => {
       ],
     },
     {
-      id: 'highlow', title: 'ハイアンドロー', icon: '🃏',
+      id: 'highlow', title: 'ハイアンドロー', img: 12,
       plays: v(minigamePlayKey('highlow')),
       rows: [
         ['最大連勝数', v('highlow_wins_max'), '連勝'],
@@ -94,7 +94,7 @@ export const buildPlayRecordSections = (p = {}) => {
       ],
     },
     {
-      id: 'running', title: 'ランニング', icon: '🏃',
+      id: 'running', title: 'ランニング', img: 37,
       plays: v(minigamePlayKey('running')),
       rows: [
         ['最長距離', v('running_meters_max'), 'm'],
@@ -103,7 +103,7 @@ export const buildPlayRecordSections = (p = {}) => {
       ],
     },
     {
-      id: 'gamble', title: 'ギャンブル', icon: '🎁',
+      id: 'gamble', title: 'ギャンブル', img: 24,
       plays: v('gamble_plays'),
       rows: [
         ['当たり', v('gamble_wins'), '回'],
@@ -114,7 +114,7 @@ export const buildPlayRecordSections = (p = {}) => {
       ],
     },
     {
-      id: 'star_gamble', title: '星屑のダイス', icon: '✨',
+      id: 'star_gamble', title: '星屑のダイス', img: 7,
       plays: sum('star_gamble_good', 'star_gamble_bad'),
       rows: [
         ['スターが増えた', v('star_gamble_good'), '回'],
@@ -122,7 +122,7 @@ export const buildPlayRecordSections = (p = {}) => {
       ],
     },
     {
-      id: 'token_gamble', title: '砥石', icon: '🪨',
+      id: 'token_gamble', title: '砥石', img: 41,
       plays: sum('token_gamble_good', 'token_gamble_bad'),
       rows: [
         ['レベルが最大になった', v('token_gamble_good'), '回'],
@@ -130,7 +130,7 @@ export const buildPlayRecordSections = (p = {}) => {
       ],
     },
     {
-      id: 'rabbit', title: 'うさぎと狼', icon: '🐇',
+      id: 'rabbit', title: 'うさぎと狼',
       plays: sum('rabbits_joined', 'rabbit_held_max', 'wolf_hunts'),
       rows: [
         ['うさぎの最大同時所持数', v('rabbit_held_max'), '匹'],

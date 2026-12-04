@@ -2,6 +2,7 @@
 // ランをまたいで残る遊びトークン（ミニゲーム・ギャンブル・うさぎ/狼など）の記録を表示する。
 // ネタバレにならないよう、記録の無いもの（遊んだことのないゲーム・釣ったことのない魚・0回の項目）は隠す。
 import React from 'react';
+import TaiyakiImg from './TaiyakiImg.jsx';
 import { UiSection } from './ScreenShell';
 import { formatJapaneseNumber } from './utils/numberUtils.js';
 import { formatFishSize } from './utils/minigames.js';
@@ -37,7 +38,7 @@ const PlayRecordsPanel = ({ progress = {} }) => {
       )}
 
       {played.map(sec => (
-        <UiSection key={sec.id} title={`${sec.icon} ${sec.title}`}>
+        <UiSection key={sec.id} title={<span className="inline-flex items-center gap-1.5">{sec.img ? <TaiyakiImg n={sec.img} className="w-6 h-6" /> : null}{sec.title}</span>}>
           <div className="ui-card overflow-hidden" data-testid={`play-record-${sec.id}`}>
             {sec.id !== 'star_gamble' && sec.id !== 'token_gamble' && sec.id !== 'rabbit' && (
               <RecordRow label="遊んだ回数" value={sec.plays} unit="回" />
@@ -50,7 +51,7 @@ const PlayRecordsPanel = ({ progress = {} }) => {
             <div className="grid grid-cols-2 gap-1.5 mt-2" data-testid="play-record-fish-list">
               {sec.fish.map(f => (
                 <div key={f.id} className="ui-card px-2.5 py-2 flex flex-col gap-0.5">
-                  <span className="text-[12px] font-bold text-slate-200 truncate">{f.icon} {f.name}</span>
+                  <span className="text-[12px] font-bold text-slate-200 truncate inline-flex items-center gap-1">{f.img ? <TaiyakiImg n={f.img} className="w-5 h-5 shrink-0" /> : null}{f.name}</span>
                   <span className="flex justify-between text-[11px] text-slate-400">
                     <span>{f.count > 0 ? `${n(f.count)}匹` : '-'}</span>
                     <span className="text-amber-200 font-bold">{f.best > 0 ? `最大 ${formatFishSize(f.best)}` : ''}</span>

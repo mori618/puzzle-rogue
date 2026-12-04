@@ -261,10 +261,10 @@ describe('実績画面（遊びトークン）', () => {
     fireEvent.click(screen.getByTestId('stats-tab-play'));
     expect(screen.getByTestId('play-record-fishing')).toBeInTheDocument();
     expect(screen.getByTestId('play-record-highlow')).toHaveTextContent('最大連勝数');
-    expect(screen.getByTestId('play-record-fish-list')).toHaveTextContent('マグロ');
+    expect(screen.getByTestId('play-record-fish-list')).toHaveTextContent('桜たい焼き');
     expect(screen.getByTestId('play-record-fish-list')).toHaveTextContent('2.56m');
     // 釣ったことのない魚・遊んだことのないゲームは出さない
-    expect(screen.getByTestId('play-record-fish-list')).not.toHaveTextContent('伝説の魚');
+    expect(screen.getByTestId('play-record-fish-list')).not.toHaveTextContent('伝説の抹茶たい焼き');
     expect(screen.queryByTestId('play-record-janken')).toBeNull();
     expect(screen.getByTestId('play-records-hidden')).toBeInTheDocument();
   });

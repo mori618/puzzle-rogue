@@ -18,6 +18,7 @@ import PlayLogPanel from "./PlayLogPanel";
 import { TurnCycleInfo } from "./GameHud";
 import { getAttributeArc } from "./utils/hudUtils.js";
 import MinigameModal from "./MinigameModal";
+import TaiyakiImg from './TaiyakiImg.jsx';
 import playLog from "./utils/playLogger";
 import { loadTitleState, isTitleSealedActive } from "./utils/titleManager";
 import { ALL_TOKEN_BASES } from './constants/tokens.js';
@@ -1345,24 +1346,27 @@ const App = () => {
               const isDouble = gambleState.stage === 'double';
               const picked = gambleState.pickedIndex;
               const resultInfo = {
-                double: { label: 'スター×2', icon: 'stars', color: 'text-amber-300' },
-                nothing: { label: '何も起きない', icon: 'remove_circle_outline', color: 'text-slate-300' },
-                half: { label: 'スター半減', icon: 'trending_down', color: 'text-red-400' },
-                triple: { label: 'スター×3', icon: 'auto_awesome', color: 'text-amber-300' },
-                levelup: { label: 'レベルアップ', icon: 'upgrade', color: 'text-emerald-300' },
-                tenth: { label: 'スター1/10', icon: 'heart_broken', color: 'text-red-500' },
-                quintuple: { label: 'スター×5', icon: 'auto_awesome', color: 'text-amber-200' },
-                levelup2: { label: 'レベルアップ×2', icon: 'upgrade', color: 'text-emerald-300' },
-                quarter: { label: 'スター1/4', icon: 'trending_down', color: 'text-red-400' },
-                twentieth: { label: 'スター1/20', icon: 'heart_broken', color: 'text-red-500' },
+                double: { label: 'スター×2', img: 33, color: 'text-amber-300' },
+                nothing: { label: '何も起きない', img: 13, color: 'text-slate-300' },
+                half: { label: 'スター半減', img: 16, color: 'text-red-400' },
+                triple: { label: 'スター×3', img: 8, color: 'text-amber-300' },
+                levelup: { label: 'レベルアップ', img: 4, color: 'text-emerald-300' },
+                tenth: { label: 'スター1/10', img: 23, color: 'text-red-500' },
+                quintuple: { label: 'スター×5', img: 29, color: 'text-amber-200' },
+                levelup2: { label: 'レベルアップ×2', img: 4, color: 'text-emerald-300' },
+                quarter: { label: 'スター1/4', img: 15, color: 'text-red-400' },
+                twentieth: { label: 'スター1/20', img: 42, color: 'text-red-500' },
               };
               const chestListText = (list) => (list || []).map(k => `「${resultInfo[k]?.label || k}」`).join('');
               return (
-                <div className="fixed inset-0 z-[320] bg-black/80 backdrop-blur-sm flex items-center justify-center p-6">
-                  <div className={`bg-slate-800 w-full max-w-sm rounded-2xl p-6 border shadow-2xl ${isDouble ? 'border-amber-400/60' : 'border-white/10'}`}>
-                    <h3 className="text-xl font-bold font-display text-white mb-1 text-center italic">
-                      {isDouble ? 'ダブルアップチャンス！' : gambleState.tokenName || 'ギャンブル'}
-                    </h3>
+                <div className="fixed inset-0 z-[320] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+                  <div className={`bg-slate-800 w-full max-w-lg max-h-[94vh] overflow-y-auto rounded-2xl p-5 border shadow-2xl ${isDouble ? 'border-amber-400/60' : 'border-amber-400/30'}`}>
+                    <div className="flex items-center justify-center gap-2 mb-1">
+                      <TaiyakiImg n={isDouble ? 3 : 24} className="w-11 h-11" />
+                      <h3 className="text-2xl font-bold font-display text-white text-center italic">
+                        {isDouble ? 'ダブルアップチャンス！' : gambleState.tokenName || 'ギャンブル'}
+                      </h3>
+                    </div>
                     <p className="text-xs text-slate-400 text-center mb-5">
                       {picked === null
                         ? `${chestListText(isDouble
@@ -1370,9 +1374,12 @@ const App = () => {
                           : (gambleState.firstChests || ['double', 'nothing', 'half']))}のどれかが入っている`
                         : '結果'}
                     </p>
+                    {picked === null && (
+                      <p className="text-sm font-bold text-amber-200 text-center -mt-3 mb-4">どのたい焼きを食べる？</p>
+                    )}
                     {picked === null && gambleState.luxuryChance > 0 && (
                       <p className="text-[11px] text-fuchsia-300 text-center -mt-3 mb-4" data-testid="gamble-luxury-chance">
-                        {Math.round(gambleState.luxuryChance * 100)}%の確率で豪華な宝箱になり、プラス効果も発動する
+                        {Math.round(gambleState.luxuryChance * 100)}%の確率で豪華なたい焼きになり、プラス効果も発動する
                       </p>
                     )}
                     <div className="grid grid-cols-3 gap-3 mb-5">
@@ -1388,15 +1395,15 @@ const App = () => {
                             disabled={isOpen}
                             className={`aspect-square rounded-xl flex flex-col items-center justify-center border-2 transition-all active:scale-95 ${isOpen
                               ? (isPicked ? 'bg-slate-700 border-amber-300 scale-105' : 'bg-slate-900/60 border-white/5 opacity-50')
-                              : 'bg-gradient-to-b from-amber-700 to-amber-900 border-amber-400/70 hover:brightness-110'}`}
+                              : 'bg-gradient-to-b from-amber-800/70 to-stone-900 border-amber-400/70 hover:brightness-110'}`}
                           >
                             {isOpen ? (
                               <>
-                                <span className={`material-icons-round text-3xl ${info.color}`}>{info.icon}</span>
-                                <span className={`text-[11px] font-bold mt-1 ${info.color}`}>{info.label}</span>
+                                <TaiyakiImg n={info.img} className={`w-16 h-16 ${isPicked ? 'animate-taiyaki-bounce' : ''}`} />
+                                <span className={`text-[12px] font-bold mt-1 ${info.color}`}>{info.label}</span>
                               </>
                             ) : (
-                              <span className="material-icons-round text-4xl text-amber-200">inventory_2</span>
+                              <TaiyakiImg n={isDouble ? [29, 8, 4][idx % 3] : [1, 30, 32][idx % 3]} className="w-20 h-20 animate-taiyaki-float" style={{ animationDelay: `${idx * -0.4}s` }} />
                             )}
                           </button>
                         );
@@ -1404,7 +1411,7 @@ const App = () => {
                     </div>
                     {picked !== null && gambleState.luxury && (
                       <div className="mb-4 rounded-xl border border-fuchsia-400/50 bg-fuchsia-500/10 px-3 py-2 text-center" data-testid="gamble-luxury">
-                        <div className="text-sm font-black text-fuchsia-200">✨ 豪華な宝箱！</div>
+                        <div className="text-sm font-black text-fuchsia-200">豪華なたい焼き！</div>
                         <div className="text-[12px] font-bold text-fuchsia-100 mt-0.5">{describeRewards(gambleState.luxury)}</div>
                       </div>
                     )}

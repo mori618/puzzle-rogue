@@ -1268,6 +1268,36 @@ export const useGameState = () => {
       });
       engineRef.current.syncMoveDrops(moveDropConfigs);
 
+      // --- たい焼きシリーズ ---
+      {
+        const tcfg = {
+          skyfallChance: 0, allowTurn: false, allowNoBody: false,
+          starsPerBake: 0, enhanceNeighbors: 0, ankoPerBody: 0, regenChance: 0,
+          bottomMult: 1, leftoverCombo: 0, woodBody: { need: 5, count: 0 }, tokenIds: {},
+        };
+        let hasTaiyaki = false;
+        effectiveTokens.forEach(t => {
+          if (!t || !String(t.id || '').startsWith('taiyaki_')) return;
+          hasTaiyaki = true;
+          const v = t.values?.[(t.level || 1) - 1] || 0;
+          const tid = t.instanceId || t.id;
+          switch (t.effect) {
+            case 'taiyaki_star': tcfg.starsPerBake += v; tcfg.tokenIds.stars = tid; break;
+            case 'taiyaki_enhance': tcfg.enhanceNeighbors = Math.max(tcfg.enhanceNeighbors, v); tcfg.tokenIds.enhance = tid; break;
+            case 'taiyaki_leftover': tcfg.leftoverCombo += v; tcfg.tokenIds.leftover = tid; break;
+            case 'taiyaki_turn': tcfg.allowTurn = true; if (v >= 1) tcfg.allowNoBody = true; break;
+            case 'taiyaki_anko': tcfg.ankoPerBody += v; tcfg.tokenIds.anko = tid; break;
+            case 'taiyaki_regen': tcfg.regenChance = Math.min(1, tcfg.regenChance + v); tcfg.tokenIds.regen = tid; break;
+            case 'taiyaki_wood_body': tcfg.woodBody.count += v; tcfg.tokenIds.wood = tid; break;
+            case 'taiyaki_bottom': tcfg.bottomMult = Math.max(tcfg.bottomMult, v); tcfg.tokenIds.bottom = tid; break;
+            default: break;
+          }
+        });
+        // たい焼きシリーズを1つでも持っていると、たい焼きドロップがときどき降ってくる
+        if (hasTaiyaki) tcfg.skyfallChance = 0.03;
+        if (engineRef.current.setTaiyakiConfig) engineRef.current.setTaiyakiConfig(tcfg);
+      }
+
       // 一筆書きの誓約: 有効かどうかをエンジンに通知
       engineRef.current.hasOneStrokeSeal = effectiveTokens.some(t => t?.effect === 'one_stroke_seal');
 
@@ -1300,6 +1330,15 @@ export const useGameState = () => {
   const handleTurnEnd = async (turnCombo, colorComboCounts, erasedColorCounts, hasSkyfallCombo, shapes = [], overLinkMultiplier = 1, erasedByBombTotal = 0, erasedByRepeatTotal = 0, erasedByStarTotal = 0, isAllClear = false, extraStats = {}, detailedShapes = [], remainingTimeMs = 0) => {
     // 連鎖中に貯めたスタードロップのスターを先に反映する
     flushPendingStarErase();
+    // たい焼きの焼き上がりで得たスター（にっこりたい焼き）
+    const taiyakiStars = extraStats?.taiyaki?.stars || 0;
+    if (taiyakiStars > 0) {
+      setStars(s => s + taiyakiStars);
+      notify(`たい焼き: スター+${taiyakiStars}`);
+    }
+    if ((extraStats?.taiyaki?.bakes || 0) > 0) {
+      setCurrentRunStats(prev => ({ ...prev, taiyakiBaked: (prev.taiyakiBaked || 0) + extraStats.taiyaki.bakes }));
+    }
     // スキルによって消去されたドロップ数をマージ
     const finalErasedColorCounts = { ...erasedColorCounts };
     Object.keys(skillErasedCounts).forEach(color => {
@@ -4501,6 +4540,9 @@ export const useGameState = () => {
     if (token.action === "time_bank_release" && !((currentRunStats.timeBankMs || 0) > 0)) {
       return notify("「時の貯金箱」に時間が貯まっていません");
     }
+    if (token.action === "taiyaki_eat" && !(engine.countTaiyakiParts?.(token.params?.part || "head") > 0)) {
+      return notify("盤面に食べられるたい焼きがありません");
+    }
     if (token.action === "heart_to_energy" && !engine.state?.some(row => row.some(o => o && o.type === 'heart'))) {
       return notify("盤面にハートドロップがありません");
     }
@@ -4828,6 +4870,35 @@ export const useGameState = () => {
           }
           break;
         }
+      case "taiyaki_spawn": {
+        // たい焼き屋台: 頭・胴×N・しっぽを盤面に出す
+        const bodies = token.values?.[(token.level || 1) - 1] || 1;
+        const parts = ["head", ...Array(bodies).fill("body"), "tail"];
+        engine.spawnTaiyakiParts(parts);
+        notify(`${token.name}: たい焼きドロップが出てきた！`);
+        break;
+      }
+      case "taiyaki_eat": {
+        // 頭からかじる派: 指定パーツを全部食べ、次ターンのコンボに加算
+        const part = token.params?.part || "head";
+        const per = token.values?.[(token.level || 1) - 1] || 1;
+        engine.eatTaiyakiParts(part).then((eaten) => {
+          if (!eaten) { notify("盤面に食べられるたい焼きがありませんでした"); return; }
+          const comboBonus = eaten * per;
+          setActiveBuffs(prev => [
+            ...prev,
+            {
+              id: Date.now() + Math.random(),
+              action: "skill_combo_bonus",
+              params: { value: comboBonus },
+              duration: 1,
+              name: `${token.name} (+${comboBonus}コンボ)`
+            }
+          ]);
+          notify(`${token.name}: ${eaten}個食べた！ 次ターンのコンボ数 +${comboBonus}`);
+        });
+        break;
+      }
       case "spawn_bomb_random":
         engine.spawnBombRandom(token.params.count);
         break;

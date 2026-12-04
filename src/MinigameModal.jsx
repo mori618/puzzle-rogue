@@ -2,6 +2,9 @@
 // 結果が確定したら onResolve(rewards, logInfo) を1回だけ呼び、閉じるボタンで onClose を呼ぶ。
 import React, { useEffect, useRef, useState } from 'react';
 import ResultBox from './MinigameResultBox.jsx';
+import TaiyakiImg from './TaiyakiImg.jsx';
+import { TAIYAKI_ICON_BY_TOKEN_ID, TAIYAKI_FX } from './constants/taiyaki.js';
+import { FishingIdle, FishingWaiting, FishingBite, MashTaiyaki, DieFace } from './MinigameTaiyaki.jsx';
 import {
   BigFishingGame, DemonGame, DuoMashGame, DoubleDiceGame, HighLowGame, RunningGame,
 } from './MinigameExtraGames.jsx';
@@ -26,8 +29,18 @@ const TITLES = {
 // ---------------------------------------------------------------------------
 // じゃんけん
 // ---------------------------------------------------------------------------
-const HAND_EMOJI = { rock: '✊', scissors: '✌️', paper: '✋' };
 const HAND_LABEL = { rock: 'グー', scissors: 'チョキ', paper: 'パー' };
+
+// じゃんけんするたい焼き（手は吹き出しで出す）
+const JankenTaiyaki = ({ n, hand, label, flip }) => (
+  <div className="flex flex-col items-center w-28">
+    <div className={`h-8 mb-1 px-3 rounded-full text-sm font-black flex items-center ${hand ? 'bg-white text-slate-900 animate-taiyaki-bounce' : 'bg-slate-700 text-slate-400'}`}>
+      {hand ? HAND_LABEL[hand] : '？'}
+    </div>
+    <TaiyakiImg n={n} className="w-24 h-24 animate-taiyaki-bounce" style={flip ? { transform: 'scaleX(-1)' } : undefined} />
+    <div className="text-[11px] text-slate-400 mt-1">{label}</div>
+  </div>
+);
 
 const JankenGame = ({ state, onResolve }) => {
   const perWin = getLevelValue(state.values, state.level, 3);
@@ -77,16 +90,21 @@ const JankenGame = ({ state, onResolve }) => {
         <div className="text-xs text-slate-400">連勝数</div>
         <div className="text-4xl font-black text-amber-300" data-testid="janken-streak">{streak}</div>
       </div>
-      <div className="flex items-center justify-center gap-6 h-20">
-        <div className="text-center">
-          <div className="text-5xl">{last ? HAND_EMOJI[last.player] : '❔'}</div>
-          <div className="text-[11px] text-slate-400 mt-1">あなた</div>
-        </div>
-        <div className="text-slate-500 font-bold">VS</div>
-        <div className="text-center">
-          <div className="text-5xl">{last ? HAND_EMOJI[last.cpu] : '❔'}</div>
-          <div className="text-[11px] text-slate-400 mt-1">相手</div>
-        </div>
+      <div className="flex items-end justify-center gap-4 h-36">
+        <JankenTaiyaki
+          n={!last ? 1 : last.outcome === 1 ? TAIYAKI_FX.great : last.outcome === -1 ? 15 : TAIYAKI_FX.surprise}
+          hand={last?.player}
+          label="あなた"
+          key={`p-${last ? `${last.player}-${streak}-${drawStreak}` : 'none'}`}
+        />
+        <div className="text-slate-500 font-black pb-10">VS</div>
+        <JankenTaiyaki
+          n={!last ? 30 : last.outcome === -1 ? 29 : last.outcome === 1 ? 31 : 24}
+          hand={last?.cpu}
+          label="相手"
+          flip
+          key={`c-${last ? `${last.cpu}-${streak}-${drawStreak}` : 'none'}`}
+        />
       </div>
       <p
         data-testid="janken-message"
@@ -108,8 +126,7 @@ const JankenGame = ({ state, onResolve }) => {
               onClick={() => play(h)}
               className="bg-slate-700 hover:bg-slate-600 border border-white/10 rounded-xl py-3 flex flex-col items-center active:scale-95"
             >
-              <span className="text-3xl">{HAND_EMOJI[h]}</span>
-              <span className="text-[11px] text-slate-300 font-bold mt-1">{HAND_LABEL[h]}</span>
+              <span className="text-2xl font-black text-white">{HAND_LABEL[h]}</span>
             </button>
           ))}
         </div>
@@ -151,23 +168,16 @@ const FishingGame = ({ state, onResolve }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative h-40 rounded-xl overflow-hidden bg-gradient-to-b from-sky-900 to-blue-950 border border-white/10 flex items-center justify-center">
-        <div className="absolute inset-x-0 top-1/2 h-px bg-sky-300/30" />
-        {phase === 'idle' && <span className="text-slate-300 text-sm">竿を投げよう</span>}
-        {phase === 'waiting' && (
-          <div className="flex flex-col items-center">
-            <span className="text-3xl animate-bounce">🎣</span>
-            <span className="text-xs text-sky-200 mt-2">待っています…</span>
-          </div>
-        )}
-        {phase === 'bite' && (
-          <div className="flex flex-col items-center">
-            <span className="text-5xl font-black text-amber-300 animate-pulse">！</span>
-            <span className="text-xs text-amber-200 mt-1">ヒット！</span>
-          </div>
-        )}
+      <div className="relative h-52 rounded-xl overflow-hidden bg-gradient-to-b from-sky-900 to-blue-950 border border-white/10 flex items-center justify-center">
+        <div className="absolute inset-x-0 top-1/3 h-px bg-sky-300/30" />
+        {phase === 'idle' && <FishingIdle text="たい焼きを釣ろう" />}
+        {phase === 'waiting' && <FishingWaiting />}
+        {phase === 'bite' && <FishingBite text="ヒット！" />}
         {phase === 'caught' && fish && (
-          <span className="text-6xl" data-testid="fishing-catch">{fish.icon}{fish2 ? fish2.icon : ''}</span>
+          <div className="flex items-center gap-2" data-testid="fishing-catch">
+            <TaiyakiImg n={fish.img} className="w-28 h-28 animate-taiyaki-bounce" />
+            {fish2 && <TaiyakiImg n={fish2.img} className="w-28 h-28 animate-taiyaki-bounce" />}
+          </div>
         )}
       </div>
       {phase === 'caught' && fish ? (
@@ -238,7 +248,7 @@ const TargetGame = ({ state, onResolve }) => {
   return (
     <div className="flex flex-col gap-4">
       <div
-        className="relative mx-auto w-56 h-56 rounded-xl bg-slate-900 border border-white/10 overflow-hidden select-none"
+        className="relative mx-auto w-72 h-72 max-w-full rounded-xl bg-slate-900 border border-white/10 overflow-hidden select-none"
         onPointerDown={fire}
         style={{ touchAction: 'manipulation' }}
       >
@@ -255,6 +265,7 @@ const TargetGame = ({ state, onResolve }) => {
             style={{ width: `${r * 80}%`, height: `${r * 80}%`, left: `${50 - r * 40}%`, top: `${50 - r * 40}%` }}
           />
         ))}
+        <TaiyakiImg n={isPro ? 34 : 1} className="absolute w-[14%] h-[14%] left-[43%] top-[43%] opacity-90" />
         <div
           className="absolute pointer-events-none"
           style={{ left: `${toPct(pos.x)}%`, top: `${toPct(pos.y)}%`, transform: 'translate(-50%, -50%)' }}
@@ -343,6 +354,7 @@ const MashGame = ({ state, onResolve }) => {
       <div className="h-2 bg-slate-900 rounded-full overflow-hidden">
         <div className="h-full bg-amber-400" style={{ width: `${(remaining / MASH_DURATION_MS) * 100}%` }} />
       </div>
+      <MashTaiyaki taps={taps} active={phase === 'playing'} n={14} />
       <p className="text-[11px] text-slate-400 text-center">
         {taps < MASH_FAIL_THRESHOLD
           ? `${MASH_FAIL_THRESHOLD}回未満は代償あり！`
@@ -372,8 +384,6 @@ const MashGame = ({ state, onResolve }) => {
 // ---------------------------------------------------------------------------
 // サイコロ
 // ---------------------------------------------------------------------------
-const DIE_FACE_CHARS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-
 const DiceGame = ({ state, onResolve }) => {
   const maxRerolls = getLevelValue(state.values, state.level, 0);
   const [face, setFace] = useState(null);
@@ -416,8 +426,8 @@ const DiceGame = ({ state, onResolve }) => {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col items-center">
-        <div className={`text-8xl leading-none text-white ${rolling ? 'animate-spin' : ''}`} data-testid="dice-face" style={{ animationDuration: '0.4s' }}>
-          {face ? DIE_FACE_CHARS[face] : '🎲'}
+        <div data-testid="dice-face" data-face={face || ''}>
+          <DieFace face={face} rolling={rolling} size={104} />
         </div>
         {!rolling && face && <div className="text-sm text-slate-300 mt-2 font-bold">{face}の目</div>}
       </div>
@@ -470,11 +480,16 @@ const MinigameModal = ({ state, onResolve, onEvent, onClose }) => {
   const Game = GAMES[state.type];
   if (!Game) return null;
   return (
-    <div className="fixed inset-0 z-[320] bg-black/80 backdrop-blur-sm flex items-center justify-center p-6">
-      <div className="bg-slate-800 w-full max-w-sm rounded-2xl p-6 border border-white/10 shadow-2xl" data-testid={`minigame-${state.type}`}>
-        <h3 className="text-xl font-bold font-display text-white mb-4 text-center italic">
-          {state.tokenName || TITLES[state.type]}
-        </h3>
+    <div className="fixed inset-0 z-[320] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+      <div className="bg-slate-800 w-full max-w-lg max-h-[94vh] overflow-y-auto rounded-2xl p-5 border border-amber-400/30 shadow-2xl minigame-panel" data-testid={`minigame-${state.type}`}>
+        <div className="flex items-center justify-center gap-2 mb-4">
+          {TAIYAKI_ICON_BY_TOKEN_ID[`minigame_${state.type}`] && (
+            <TaiyakiImg n={TAIYAKI_ICON_BY_TOKEN_ID[`minigame_${state.type}`]} className="w-11 h-11" />
+          )}
+          <h3 className="text-2xl font-bold font-display text-white text-center italic">
+            {state.tokenName || TITLES[state.type]}
+          </h3>
+        </div>
         <Game state={state} onResolve={onResolve} onEvent={onEvent} />
         {state.resolved && (
           <button data-testid="minigame-close" onClick={onClose} className="w-full mt-4 bg-primary text-white py-3 rounded-xl font-bold active:scale-95 shadow-lg">

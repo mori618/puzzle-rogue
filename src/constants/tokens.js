@@ -439,7 +439,7 @@ const ALL_TOKEN_BASES = [
     action: "minigame_fishing",
     rarity: 1,
     price: 14,
-    desc: "【遊び】釣りをする。釣れたものに応じて効果が発生（完全ランダム）。【ハズレ】長靴：2手番コンボ倍率×0.5／空き缶：他スキルのエネルギー-3／クラゲ：スター-15。【アタリ】小魚：スター+15／タイ：所持スター2倍／タコ：他スキルのエネルギー+5／フグ：3手番コンボ+15／ウナギ：3手番操作時間+8秒／カジキ：3手番コンボ倍率+3／マグロ：3手番コンボ倍率×3／伝説の魚：ランダムな★3トークン獲得／宝箱：所持スター3倍＆トークン3つLvUP＆他スキルのエネルギー全回復＆3手番コンボ倍率×3＆3手番コンボ+20＆3手番操作時間+10秒＆★2トークン獲得。消費E:{cost}",
+    desc: "【遊び】たい焼きを釣る。釣れたものに応じて効果が発生（完全ランダム）。【ハズレ】黒焦げたい焼き：2手番コンボ倍率×0.5／かじられたい焼き：他スキルのエネルギー-3／汗だくたい焼き：スター-15。【アタリ】ちびたい焼き：スター+15／金のたい焼き：所持スター2倍／抹茶たい焼き：他スキルのエネルギー+5／ふくれたい焼き：3手番コンボ+15／くねくねたい焼き：3手番操作時間+8秒／四つ足たい焼き：3手番コンボ倍率+3／桜たい焼き：3手番コンボ倍率×3／伝説の抹茶たい焼き：ランダムな★3トークン獲得／たい焼き屋台セット：所持スター3倍＆トークン3つLvUP＆他スキルのエネルギー全回復＆3手番コンボ倍率×3＆3手番コンボ+20＆3手番操作時間+10秒＆★2トークン獲得。消費E:{cost}",
     attributes: []
   },
   {
@@ -582,6 +582,69 @@ const ALL_TOKEN_BASES = [
     rarity: 2,
     price: 20,
     desc: "【遊び】タップでキャラクターをジャンプさせ、右から流れてくる障害物を避けて走る（だんだん速くなる）。3手番の間、走った距離10mごとに {values} をコンボに加算。150m以上でスター、300m以上で他スキルのエネルギー+5、400m以上で3手番コンボ倍率×2、600m以上で×3＆トークン1つLvUP、1000m完走で×5＆トークン3つLvUP。50m未満だと代償：スター-15＆2手番コンボ倍率×0.5。消費E:{cost}",
+    attributes: []
+  },
+  // --- たい焼きシリーズ（【遊び】・たい焼きドロップ） ---
+  // たい焼きドロップ（頭・胴・しっぽ）を盤面に出し、並べて「焼き上がり」させるシリーズ。
+  // どれか1つでも持っていると、落ちてくるドロップがまれにたい焼きドロップになる。
+  {
+    id: "taiyaki_stand", name: "たい焼き屋台", iconImage: 1, type: "skill", cost: 3, costLevels: true,
+    action: "taiyaki_spawn", values: [1, 2, 3], rarity: 1, price: 7, tags: ["fun", "board", "spawn", "special_drop"],
+    desc: "【遊び】盤面にたい焼きドロップ（頭1・胴{values}・しっぽ1）を出す。たい焼きドロップは、横に「頭→胴→しっぽ」と並べると焼き上がり、コンボ+（3＋胴の数×2）。たい焼きシリーズを持っていると、たい焼きドロップがときどき降ってくる。消費E:{cost}",
+    attributes: []
+  },
+  {
+    id: "taiyaki_smile", name: "にっこりたい焼き", iconImage: 2, type: "passive", effect: "taiyaki_star",
+    values: [2, 3, 4], rarity: 1, price: 6, tags: ["fun", "economy", "special_drop"],
+    desc: "【遊び】たい焼きが焼き上がるたびにスター+{values}。たい焼きドロップは、横に「頭→胴→しっぽ」と並べると焼き上がり、コンボ+（3＋胴の数×2）。",
+    attributes: []
+  },
+  {
+    id: "taiyaki_sparkle", name: "キラキラたい焼き", iconImage: 4, type: "passive", effect: "taiyaki_enhance",
+    values: [0.5, 0.75, 1], rarity: 2, price: 14, tags: ["fun", "special_drop", "plus"],
+    desc: "【遊び】たい焼きが焼き上がると、両脇（横向きなら上下）のドロップが[50/75/100]%で強化ドロップになる。たい焼きドロップは、横に「頭→胴→しっぽ」と並べると焼き上がり、コンボ+（3＋胴の数×2）。",
+    attributes: []
+  },
+  {
+    id: "taiyaki_sad", name: "しょんぼりたい焼き", iconImage: 5, type: "passive", effect: "taiyaki_leftover",
+    values: [1, 2, 3], rarity: 1, price: 6, tags: ["fun", "combo_add", "special_drop"],
+    desc: "【遊び】ターン終了時、盤面に残っているたい焼きドロップ1つにつきコンボ+{values}（売れ残りにも福がある）。たい焼きドロップは、横に「頭→胴→しっぽ」と並べると焼き上がり、コンボ+（3＋胴の数×2）。",
+    attributes: []
+  },
+  {
+    id: "taiyaki_turn", name: "振り向きたい焼き", iconImage: 11, type: "passive", effect: "taiyaki_turn",
+    values: [0, 0, 1], rarity: 2, price: 12, tags: ["fun", "special_drop"],
+    desc: "【遊び】たい焼きが逆向き（しっぽ→胴→頭）や縦向き（上から頭→胴→しっぽ、またはその逆）でも焼き上がる。Lv3では胴がなくても（頭としっぽだけで）焼き上がる。たい焼きドロップは、横に「頭→胴→しっぽ」と並べると焼き上がり、コンボ+（3＋胴の数×2）。",
+    attributes: []
+  },
+  {
+    id: "taiyaki_eat_head", name: "頭からかじる派", iconImage: 17, type: "skill", cost: 2, costLevels: true,
+    action: "taiyaki_eat", params: { part: "head" }, values: [4, 6, 8], rarity: 2, price: 12, tags: ["fun", "combo_add", "special_drop"],
+    desc: "【遊び】盤面のたい焼きの頭をすべて食べる。食べた数 × {values} を次のターンのコンボに加算。消費E:{cost}",
+    attributes: []
+  },
+  {
+    id: "taiyaki_anko", name: "あんこもれたい焼き", iconImage: 18, type: "passive", effect: "taiyaki_anko",
+    values: [1, 1.5, 2], rarity: 2, price: 12, tags: ["fun", "board", "convert", "special_drop"],
+    desc: "【遊び】たい焼きが焼き上がると、胴の数 × {values} 個（四捨五入）のランダムなドロップが月になる（あんこがもれる）。たい焼きドロップは、横に「頭→胴→しっぽ」と並べると焼き上がり、コンボ+（3＋胴の数×2）。",
+    attributes: ["dark"]
+  },
+  {
+    id: "taiyaki_half", name: "半分こたい焼き", iconImage: 21, type: "passive", effect: "taiyaki_regen",
+    values: [0.3, 0.4, 0.5], rarity: 2, price: 14, tags: ["fun", "probability", "board", "spawn", "special_drop"],
+    desc: "【遊び】たい焼きが焼き上がると、[30/40/50]%の確率でターン終了時に頭としっぽが1つずつまた出てくる。たい焼きドロップは、横に「頭→胴→しっぽ」と並べると焼き上がり、コンボ+（3＋胴の数×2）。",
+    attributes: []
+  },
+  {
+    id: "taiyaki_matcha", name: "よだれ抹茶たい焼き", iconImage: 31, type: "passive", effect: "taiyaki_wood_body",
+    values: [1, 1, 2], rarity: 1, price: 6, tags: ["fun", "board", "spawn", "special_drop"],
+    desc: "【遊び】風ドロップを5個以上まとめて消すと、ターン終了時にたい焼きの胴を{values}つ出す。たい焼きドロップは、横に「頭→胴→しっぽ」と並べると焼き上がり、コンボ+（3＋胴の数×2）。",
+    attributes: ["wood"]
+  },
+  {
+    id: "taiyaki_flat", name: "ぺちゃんこたい焼き", iconImage: 42, type: "passive", effect: "taiyaki_bottom",
+    values: [2, 2.5, 3], rarity: 2, price: 14, tags: ["fun", "multiplier", "special_drop"],
+    desc: "【遊び】一番下の段で横向きに焼き上がったたい焼きは「鉄板焼き」になり、焼き上がりのコンボが{values}倍。たい焼きドロップは、横に「頭→胴→しっぽ」と並べると焼き上がり、コンボ+（3＋胴の数×2）。",
     attributes: []
   },
   // --- スキル: うさぎ / 狼 ---
