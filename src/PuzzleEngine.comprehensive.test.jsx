@@ -168,6 +168,7 @@ describe('0. トークン定義の完全性チェック', () => {
       'minigame_janken', 'minigame_fishing', 'minigame_target', 'minigame_mash', 'minigame_dice',
       'minigame_fishing_big', 'minigame_demon', 'minigame_target_pro', 'minigame_mash_duo',
       'minigame_dice_duo', 'minigame_highlow', 'minigame_running',
+      'taiyaki_spawn', 'taiyaki_eat',
       'buff_cross_mult', 'buff_l_shape_mult', 'buff_len4_mult',
       'buff_row_mult', 'buff_square_judgment', 'buff_square_mult',
       'calm', 'charge_boost', 'col_fix',
@@ -1663,6 +1664,8 @@ describe('31. パッシブトークンの全効果タイプ存在確認', () => 
     const KNOWN_PASSIVE_EFFECTS = [
       'absolute_limit_break', 'acrobat', 'active_duration_boost',
       'rabbit_count_combo_mult',
+      'taiyaki_star', 'taiyaki_enhance', 'taiyaki_leftover', 'taiyaki_turn', 'taiyaki_anko',
+      'taiyaki_regen', 'taiyaki_wood_body', 'taiyaki_bottom',
       'add_probability', 'additive_mastery', 'alchemy',
       'attribute_count_multiplier', 'auto_charge', 'awakening',
       'base_add', 'bomb_chance_color', 'bomb_erase_mult',

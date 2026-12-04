@@ -1,4 +1,6 @@
 import { ALL_TOKEN_BASES, ALL_TOKEN_BASES_WITH_DEPRECATED } from '../constants/tokens.js';
+import { createElement } from 'react';
+import { getTokenIconImage } from '../constants/taiyaki.js';
 import { getTitleSkillCostReduction, getTitleNewTokenLevel, getTitleSkillCostFixed } from './titleManager.js';
 
 // --- Utils ---
@@ -370,6 +372,10 @@ export const getAttributeBarStyles = (attributes) => {
 export const getTokenIcon = (token) => {
     if (!token) return 'help_outline';
 
+    // たい焼き画像アイコン（【遊び】トークン・たい焼きシリーズ）
+    const img = getTokenIconImage(token);
+    if (img) return createElement('img', { src: img, alt: '', className: 'token-img-icon', draggable: false });
+
     // トークン定義に直接アイコンが指定されている場合はそれを優先
     if (token.icon) return token.icon;
 
@@ -576,6 +582,9 @@ export const PLAY_TOKEN_IDS = [
     "passive_star_gamble", "passive_star_gamble_2",
     "passive_token_gamble", "passive_token_gamble_2",
     "play_count_mult", "play_loss_mult",
+    // たい焼きシリーズ
+    "taiyaki_stand", "taiyaki_smile", "taiyaki_sparkle", "taiyaki_sad", "taiyaki_turn",
+    "taiyaki_eat_head", "taiyaki_anko", "taiyaki_half", "taiyaki_matcha", "taiyaki_flat",
 ];
 const PLAY_TOKEN_ID_SET = new Set(PLAY_TOKEN_IDS);
 

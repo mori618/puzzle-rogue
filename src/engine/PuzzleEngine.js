@@ -1,6 +1,7 @@
 import { MAX_COMBO, MAX_TARGET } from '../constants/gameConstants.js';
 import { ALL_TOKEN_BASES } from '../constants/tokens.js';
 import { formatJapaneseNumber } from '../utils/numberUtils.js';
+import { taiyakiImg, TAIYAKI_PART_IMAGE } from '../constants/taiyaki.js';
 
 // 1ターンの消去回数（リピートの再消去を含む）がこれを超えたら、自動で早送りにする
 const AUTO_FAST_FORWARD_CLEARS = 20;
@@ -26,6 +27,9 @@ class PuzzleEngine {
     this.onCombo = options.onCombo || (() => { });
     this.onPassiveTrigger = options.onPassiveTrigger || null;
     this.onStarErase = options.onStarErase || null;
+    // たい焼きドロップの設定（useGameState から setTaiyakiConfig で渡される）
+    this.taiyakiConfig = null;
+    this.taiyakiTurnInfo = { bakes: 0, stars: 0, bodies: 0 };
     // 操作（ドロップ移動）開始時のコールバック
     this.onMoveStart = options.onMoveStart || null;
     this.totalMoveTimeRef = options.totalMoveTimeRef || { current: 0 }; // 操作時間加算用Ref
@@ -187,7 +191,7 @@ class PuzzleEngine {
 
   applyFingerTransform(orb) {
     if (!orb || !this.fingerTransformConfig) return;
-    if (orb.isRainbow) return; // 虹ドロップは色を変えない（カウントが消えてしまうため）
+    if (orb.isRainbow || orb.isTaiyaki) return; // 虹・たい焼きドロップは色を変えない（カウントが消えてしまうため）
     const { color, limit } = this.fingerTransformConfig;
 
     if (this.fingerTransformHistory.includes(orb)) return;
@@ -307,6 +311,8 @@ class PuzzleEngine {
           rainbowCount: orb.rainbowCount,
           isStar: !!orb.isStar,
           isMoveDrop: !!orb.isMoveDrop,
+          isTaiyaki: !!orb.isTaiyaki,
+          taiyakiPart: orb.taiyakiPart || null,
           moveTokenId: orb.moveTokenId,
           moveCount: orb.moveCount,
           moveSteps: orb.moveSteps,
@@ -519,9 +525,31 @@ class PuzzleEngine {
       inner.className = `orb-inner orb-rainbow shadow-lg`;
     }
 
+    // たい焼きドロップ（頭・胴・しっぽ）。色を持たず、どの色とも揃わない
+    let isTaiyaki = false;
+    let taiyakiPart = null;
+    if (!isMoveDrop && !isRainbow) {
+      if (savedData && savedData.isTaiyaki) {
+        isTaiyaki = true;
+        taiyakiPart = savedData.taiyakiPart || "body";
+      } else if (type === "taiyaki") {
+        isTaiyaki = true;
+        taiyakiPart = this._randomTaiyakiPart();
+      } else if (isNew && !savedData && !this.noSpecialEffects && this.taiyakiConfig?.skyfallChance > 0
+        && Math.random() < this.taiyakiConfig.skyfallChance) {
+        isTaiyaki = true;
+        taiyakiPart = this._randomTaiyakiPart();
+      }
+    }
+    if (isTaiyaki) {
+      type = "taiyaki";
+      el.className = `orb absolute flex items-center justify-center orb-shape-taiyaki`;
+      inner.className = `orb-inner orb-taiyaki`;
+    }
+
     const iconSpan = document.createElement("span");
     iconSpan.className = "material-icons-round text-white text-3xl select-none";
-    iconSpan.innerText = isRainbow || isMoveDrop ? "" : this.icons[type];
+    iconSpan.innerText = isRainbow || isMoveDrop || isTaiyaki ? "" : this.icons[type];
 
     if (isMoveDrop) {
       const countSpan = document.createElement("span");
@@ -533,6 +561,8 @@ class PuzzleEngine {
       countSpan.className = "rainbow-count-text text-white font-bold text-xl select-none";
       countSpan.innerText = rainbowCount;
       inner.appendChild(countSpan);
+    } else if (isTaiyaki) {
+      inner.appendChild(this._createTaiyakiImg(taiyakiPart));
     } else {
       inner.appendChild(iconSpan);
     }
@@ -540,7 +570,7 @@ class PuzzleEngine {
 
     // ボムかどうか
     let isBomb = false;
-    if (isRainbow) {
+    if (isRainbow || isTaiyaki) {
       // 虹ドロップはボムにならない
     } else if (savedData && savedData.isBomb) {
       isBomb = true;
@@ -557,7 +587,7 @@ class PuzzleEngine {
 
     // リピートドロップかどうか
     let isRepeat = false;
-    if (isRainbow) {
+    if (isRainbow || isTaiyaki) {
       // 虹ドロップはリピートにならない
     } else if (savedData && savedData.isRepeat) {
       isRepeat = true;
@@ -574,7 +604,9 @@ class PuzzleEngine {
 
     // スタードロップかどうか（スキル等で確定生成する場合はtypeが'star'で来るか、isNewのパッシブ判定）
     let isStar = false;
-    if (savedData && savedData.isStar && !isRainbow) {
+    if (isTaiyaki) {
+      // たい焼きドロップはスターを兼ねない
+    } else if (savedData && savedData.isStar && !isRainbow) {
       isStar = true;
     } else if (type === "star") {
       isStar = true;
@@ -597,7 +629,7 @@ class PuzzleEngine {
     }
 
     // --- New: Starfall (星呼びの刻印) ---
-    if (!isStar && !isRainbow && isNew && !savedData && this.starfallChance && Math.random() < this.starfallChance) {
+    if (!isStar && !isRainbow && !isTaiyaki && isNew && !savedData && this.starfallChance && Math.random() < this.starfallChance) {
       isStar = true;
     }
 
@@ -609,8 +641,8 @@ class PuzzleEngine {
     el.style.top = `${baseTop}px`;
     el.style.left = `${baseLeft}px`;
 
-    const isEnhanced = savedData && !isRainbow ? !!savedData.isEnhanced : false;
-    const orb = { type, el, r, c, isSkyfall: isNew, baseTop, baseLeft, isEnhanced, isBomb, isRepeat, isStar, isRainbow, rainbowCount, isMoveDrop, moveTokenId, moveCount, moveSteps, moveRequired };
+    const isEnhanced = savedData && !isRainbow && !isTaiyaki ? !!savedData.isEnhanced : false;
+    const orb = { type, el, r, c, isSkyfall: isNew, baseTop, baseLeft, isEnhanced, isBomb, isRepeat, isStar, isRainbow, rainbowCount, isMoveDrop, moveTokenId, moveCount, moveSteps, moveRequired, isTaiyaki, taiyakiPart };
 
     if (isBomb) {
       this.addBombMark(el);
@@ -644,7 +676,7 @@ class PuzzleEngine {
     el.addEventListener('touchstart', handler, { passive: false });
 
     // 強化ドロップ判定（新規生成時のみ）
-    if (isNew && this.enhanceRates) {
+    if (isNew && this.enhanceRates && !isTaiyaki) {
       let enhanced = false;
       const globalRates = this.enhanceRates.global || [];
       const colorRates = this.enhanceRates.colors?.[type] || [];
@@ -1302,7 +1334,7 @@ class PuzzleEngine {
     if (this._isDestroyed) return;
     this.state.forEach((row) => {
       row.forEach((orb) => {
-        if (orb && !orb.isMoveDrop && !orb.isRainbow) {
+        if (orb && !orb.isMoveDrop && !orb.isTaiyaki && !orb.isRainbow) {
           orb.type = targetColor;
           orb.isEnhanced = true;
           // DOM要素のクラスと見た目の更新
@@ -1323,7 +1355,7 @@ class PuzzleEngine {
     if (this.processing) return;
     this.state.forEach((row) => {
       row.forEach((orb) => {
-        if (orb && orb.type === fromType && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && orb.type === fromType && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           orb.type = toType;
           // Update shape and color
           orb.el.className = `orb absolute flex items-center justify-center orb-shadow orb-shape-${toType}`;
@@ -1340,7 +1372,7 @@ class PuzzleEngine {
     if (this.processing) return;
     this.state.forEach((row) => {
       row.forEach((orb) => {
-        if (orb && types.includes(orb.type) && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && types.includes(orb.type) && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           orb.type = toType;
           orb.el.className = `orb absolute flex items-center justify-center orb-shadow orb-shape-${toType}`;
           orb.el.querySelector(".orb-inner").className = `orb-inner orb-${toType} shadow-lg`;
@@ -1356,7 +1388,7 @@ class PuzzleEngine {
     if (this.processing) return;
     this.state.forEach((row) => {
       row.forEach((orb) => {
-        if (orb && mapping[orb.type] && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && mapping[orb.type] && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           const toType = mapping[orb.type];
           orb.type = toType;
           orb.el.className = `orb absolute flex items-center justify-center orb-shadow orb-shape-${toType}`;
@@ -1370,7 +1402,7 @@ class PuzzleEngine {
   }
 
   applyAlchemyToOrb(orb, color) {
-    if (!orb || orb.isRainbow || orb.isMoveDrop) return;
+    if (!orb || orb.isRainbow || orb.isMoveDrop || orb.isTaiyaki) return;
     const level = this.alchemyPassives?.[color];
     if (!level) return;
 
@@ -1406,7 +1438,7 @@ class PuzzleEngine {
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         const orb = this.state[r][c];
-        if (orb && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           candidates.push(orb);
         }
       }
@@ -1450,7 +1482,7 @@ class PuzzleEngine {
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         const orb = this.state[r][c];
-        if (orb && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           orb.isStar = true;
           orb.isEnhanced = true;
           if (orb.el) {
@@ -1466,7 +1498,7 @@ class PuzzleEngine {
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         const orb = this.state[r][c];
-        if (orb && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           orb.isEnhanced = true;
           if (orb.el) {
             this.addPlusMark(orb.el);
@@ -1482,7 +1514,7 @@ class PuzzleEngine {
     const normalOrbs = [];
     this.state.forEach((row) => {
       row.forEach((orb) => {
-        if (orb && !orb.isStar && !orb.isBomb && !orb.isRepeat && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && !orb.isStar && !orb.isBomb && !orb.isRepeat && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           normalOrbs.push(orb);
         }
       });
@@ -1509,7 +1541,7 @@ class PuzzleEngine {
     const normalOrbs = [];
     this.state.forEach((row) => {
       row.forEach((orb) => {
-        if (orb && !orb.isEnhanced && !orb.isBomb && !orb.isRepeat && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && !orb.isEnhanced && !orb.isBomb && !orb.isRepeat && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           normalOrbs.push(orb);
         }
       });
@@ -1535,7 +1567,7 @@ class PuzzleEngine {
     const targetOrbs = [];
     this.state.forEach((row) => {
       row.forEach((orb) => {
-        if (orb && orb.type === targetColor && !orb.isStar && !orb.isBomb && !orb.isRepeat && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && orb.type === targetColor && !orb.isStar && !orb.isBomb && !orb.isRepeat && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           targetOrbs.push(orb);
         }
       });
@@ -1660,7 +1692,7 @@ class PuzzleEngine {
     if (this.processing) return;
     this.state.forEach((row) => {
       row.forEach((orb) => {
-        if (orb && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           const type = types[Math.floor(Math.random() * types.length)];
           orb.type = type;
           orb.el.className = `orb absolute flex items-center justify-center orb-shadow orb-shape-${type}`;
@@ -1686,7 +1718,7 @@ class PuzzleEngine {
     if (targetRow < 0 || targetRow >= this.rows) return;
 
     this.state[targetRow].forEach((orb) => {
-      if (orb && !orb.isRainbow && !orb.isMoveDrop) {
+      if (orb && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
         orb.type = type;
         orb.el.className = `orb absolute flex items-center justify-center orb-shadow orb-shape-${type}`;
         orb.el.querySelector(".orb-inner").className = `orb-inner orb-${type} shadow-lg`;
@@ -1711,7 +1743,7 @@ class PuzzleEngine {
 
     this.state.forEach(row => {
       const orb = row[targetCol];
-      if (orb && !orb.isRainbow && !orb.isMoveDrop) {
+      if (orb && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
         orb.type = type;
         orb.el.className = `orb absolute flex items-center justify-center orb-shadow orb-shape-${type}`;
         orb.el.querySelector(".orb-inner").className = `orb-inner orb-${type} shadow-lg`;
@@ -1727,7 +1759,7 @@ class PuzzleEngine {
     if (this.processing) return;
     this.state.forEach((row) => {
       row.forEach((orb) => {
-        if (orb && colors.includes(orb.type) && !orb.isEnhanced && !orb.isMoveDrop) {
+        if (orb && colors.includes(orb.type) && !orb.isEnhanced && !orb.isMoveDrop && !orb.isTaiyaki) {
           orb.isEnhanced = true;
           this.addPlusMark(orb.el);
         }
@@ -1833,7 +1865,7 @@ class PuzzleEngine {
     // 1. Clear all orbs with animation
     this.state.forEach((row) => {
       row.forEach((orb) => {
-        if (orb && !orb.isMoveDrop) orb.el.classList.add("orb-matching");
+        if (orb && !orb.isMoveDrop && !orb.isTaiyaki) orb.el.classList.add("orb-matching");
       });
     });
 
@@ -1842,7 +1874,7 @@ class PuzzleEngine {
 
     this.state.forEach((row, r) => {
       row.forEach((orb, c) => {
-        if (orb && !orb.isMoveDrop) {
+        if (orb && !orb.isMoveDrop && !orb.isTaiyaki) {
           orb.el.remove();
           this.state[r][c] = null;
         }
@@ -1868,7 +1900,7 @@ class PuzzleEngine {
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         const orb = this.state[r][c];
-        if (orb && !orb.isMoveDrop) {
+        if (orb && !orb.isMoveDrop && !orb.isTaiyaki) {
           allOrbs.push(orb);
         }
       }
@@ -1886,7 +1918,7 @@ class PuzzleEngine {
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         const currentOrb = this.state[r][c];
-        if (currentOrb && !currentOrb.isMoveDrop) {
+        if (currentOrb && !currentOrb.isMoveDrop && !currentOrb.isTaiyaki) {
           const nextOrb = sortedOrbs[idx++];
           this.state[r][c] = nextOrb;
           nextOrb.r = r;
@@ -1918,6 +1950,7 @@ class PuzzleEngine {
   async process() {
     this.processing = true;
     this.currentCombo = 0;
+    this.taiyakiTurnInfo = { bakes: 0, stars: 0, bodies: 0 };
     this.cursedComboRemoved = 0;
     this.clearsThisTurn = 0;
     this.autoFastForward = false;
@@ -1963,8 +1996,22 @@ class PuzzleEngine {
     const MAX_LOOP = 50; // 無限ループ防止（1色100%など極端な状況の安全弁）
     while (loopGuard++ < MAX_LOOP) {
       const iterationErasedColors = new Set(); // このイテレーションで消えた色を追跡
+      // たい焼きの焼き上がり判定（頭→胴→しっぽが並んでいたら焼き上がり）
+      const bakedNow = await this._bakeTaiyaki();
+      if (this._isDestroyed) return;
       const groups = this.findCombos();
-      if (groups.length === 0) break;
+      if (groups.length === 0) {
+        if (bakedNow > 0) {
+          // 焼き上がりで空いたマスを埋めて、もう一度判定する
+          if (this.noSkyfall) await this.gravityOnly();
+          else await this.simultaneousGravity();
+          if (this._isDestroyed) return;
+          await this.sleep(450);
+          if (this._isDestroyed) return;
+          continue;
+        }
+        break;
+      }
 
       // --- ボム処理を一番初めに行う ---
       const bombGroups = this.noSpecialEffects ? [] : groups.filter(g => g.some(o => o.isBomb));
@@ -1983,7 +2030,7 @@ class PuzzleEngine {
         const bombTargets = [];
         this.state.forEach(row => {
           row.forEach(orb => {
-            if (orb && targetColors.has(orb.type) && !orb.isMoveDrop) {
+            if (orb && targetColors.has(orb.type) && !orb.isMoveDrop && !orb.isTaiyaki) {
               bombTargets.push(orb);
             }
           });
@@ -2505,6 +2552,10 @@ class PuzzleEngine {
       if (this._isDestroyed) return;
     }
 
+    // --- たい焼き: ターン終了時の効果（売れ残り・よだれ抹茶） ---
+    await this._taiyakiTurnEnd(detailedShapes);
+    if (this._isDestroyed) return;
+
     if (this.onTurnEnd) {
       // 自動早送りは盤面の消去演出だけ。ターン終了後のコンボ内訳演出は通常速度で見せる
       this.autoFastForward = false;
@@ -2520,7 +2571,7 @@ class PuzzleEngine {
         erasedByRepeatTotal,
         erasedByStarTotal,
         isPerfect || allInitialOrbsCleared,
-        { bombSelfErased, repeatSelfErased, starSelfErased, rainbowSelfErased, enhancedSelfErased, erasedRowInfos, erasedColumnInfos, moveDropPath: Array.from(this.moveDropPath || []), moveSteps: this.currentMoveSteps || 0, moveElapsedMs: this.lastTurnElapsedMs || 0, cursedComboRemoved: this.cursedComboRemoved || 0 },
+        { bombSelfErased, repeatSelfErased, starSelfErased, rainbowSelfErased, enhancedSelfErased, erasedRowInfos, erasedColumnInfos, moveDropPath: Array.from(this.moveDropPath || []), moveSteps: this.currentMoveSteps || 0, moveElapsedMs: this.lastTurnElapsedMs || 0, cursedComboRemoved: this.cursedComboRemoved || 0, taiyaki: { ...this.taiyakiTurnInfo } },
         detailedShapes,
         this.lastTurnRemainingTimeMs || 0
       );
@@ -2547,6 +2598,273 @@ class PuzzleEngine {
     this.autoFastForward = false;
     this.updateFastForwardState();
     this._flushPendingBoardOps();
+  }
+
+
+  // =====================================================================
+  // たい焼きドロップ
+  // =====================================================================
+
+  /** たい焼きの設定を受け取る（useGameState から） */
+  setTaiyakiConfig(config) {
+    this.taiyakiConfig = config || null;
+  }
+
+  _randomTaiyakiPart() {
+    const r = Math.random();
+    if (r < 0.3) return "head";
+    if (r < 0.7) return "body";
+    return "tail";
+  }
+
+  _createTaiyakiImg(part) {
+    const img = document.createElement("img");
+    img.className = `taiyaki-part-img taiyaki-part-${part}`;
+    img.src = taiyakiImg(TAIYAKI_PART_IMAGE[part] || TAIYAKI_PART_IMAGE.body);
+    img.alt = "";
+    img.draggable = false;
+    return img;
+  }
+
+  /** 既存のドロップをたい焼きパーツに変える */
+  _turnIntoTaiyaki(orb, part) {
+    if (!orb || orb.isMoveDrop) return;
+    orb.isTaiyaki = true;
+    orb.taiyakiPart = part;
+    orb.type = "taiyaki";
+    orb.isBomb = false;
+    orb.isRepeat = false;
+    orb.isStar = false;
+    orb.isEnhanced = false;
+    orb.isRainbow = false;
+    if (!orb.el) return;
+    orb.el.className = `orb absolute flex items-center justify-center orb-shape-taiyaki`;
+    orb.el.querySelectorAll('.bomb-mark, .repeat-mark, .star-mark, .enhanced-mark').forEach(m => m.remove());
+    const inner = orb.el.querySelector('.orb-inner');
+    if (inner) {
+      inner.className = `orb-inner orb-taiyaki`;
+      inner.innerHTML = '';
+      inner.appendChild(this._createTaiyakiImg(part));
+    }
+    orb.el.classList.add('orb-taiyaki-pop');
+    setTimeout(() => { if (orb.el) orb.el.classList.remove('orb-taiyaki-pop'); }, 500);
+  }
+
+  /** ランダムな通常ドロップをたい焼きパーツに変える（parts: ["head","body","tail"] など） */
+  spawnTaiyakiParts(parts = []) {
+    if (!parts.length) return 0;
+    if (this.processing) {
+      this._pendingBoardOps.push(() => this.spawnTaiyakiParts(parts));
+      return 0;
+    }
+    const candidates = [];
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        const orb = this.state[r][c];
+        if (orb && !orb.isTaiyaki && !orb.isMoveDrop && !orb.isRainbow && !orb.isStar && !orb.isBomb && !orb.isRepeat) candidates.push(orb);
+      }
+    }
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    let n = 0;
+    parts.forEach((part, i) => {
+      if (candidates[i]) { this._turnIntoTaiyaki(candidates[i], part); n++; }
+    });
+    return n;
+  }
+
+  /** 盤面のたい焼きパーツの数（part 省略で全部） */
+  countTaiyakiParts(part = null) {
+    let n = 0;
+    this.state.forEach(row => row.forEach(o => {
+      if (o && o.isTaiyaki && (!part || o.taiyakiPart === part)) n++;
+    }));
+    return n;
+  }
+
+  /** 指定パーツを全部食べる（消して落下補充）。食べた数を返す */
+  async eatTaiyakiParts(part) {
+    if (this.processing) return 0;
+    const targets = [];
+    this.state.forEach(row => row.forEach(o => {
+      if (o && o.isTaiyaki && o.taiyakiPart === part) targets.push(o);
+    }));
+    if (targets.length === 0) return 0;
+    this.processing = true;
+    targets.forEach(o => o.el && o.el.classList.add('orb-taiyaki-eaten'));
+    soundManager.playSE(SE_IDS.SHAPE_BONUS);
+    await this.sleep(450);
+    if (this._isDestroyed) return targets.length;
+    targets.forEach(o => {
+      if (o.el) o.el.remove();
+      if (this.state[o.r][o.c] === o) this.state[o.r][o.c] = null;
+    });
+    await this.simultaneousGravity();
+    if (this._isDestroyed) return targets.length;
+    await this.sleep(450);
+    this.processing = false;
+    this._flushPendingBoardOps();
+    return targets.length;
+  }
+
+  /** 焼き上がっているたい焼き（頭→胴1個以上→しっぽ）を探す */
+  _findTaiyakiBakes() {
+    const cfg = this.taiyakiConfig || {};
+    const dirs = [{ dr: 0, dc: 1, vertical: false }];
+    if (cfg.allowTurn) {
+      dirs.push({ dr: 0, dc: -1, vertical: false, reversed: true });
+      dirs.push({ dr: 1, dc: 0, vertical: true });
+      dirs.push({ dr: -1, dc: 0, vertical: true, reversed: true });
+    }
+    const minBody = cfg.allowNoBody ? 0 : 1;
+    const used = new Set();
+    const bakes = [];
+    const at = (r, c) => (r >= 0 && r < this.rows && c >= 0 && c < this.cols ? this.state[r][c] : null);
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        const head = at(r, c);
+        if (!head || !head.isTaiyaki || head.taiyakiPart !== "head" || used.has(head)) continue;
+        for (const d of dirs) {
+          const cells = [head];
+          let rr = r + d.dr, cc = c + d.dc;
+          let bodies = 0;
+          while (at(rr, cc)?.isTaiyaki && at(rr, cc).taiyakiPart === "body" && !used.has(at(rr, cc))) {
+            cells.push(at(rr, cc)); bodies++;
+            rr += d.dr; cc += d.dc;
+          }
+          const tail = at(rr, cc);
+          if (bodies >= minBody && tail?.isTaiyaki && tail.taiyakiPart === "tail" && !used.has(tail)) {
+            cells.push(tail);
+            cells.forEach(o => used.add(o));
+            // 一番下の段で焼けたか（横なら全体が最下段、縦ならしっぽ側の端が最下段）
+            const bottom = cells.some(o => o.r === this.rows - 1) && (!d.vertical || Math.max(...cells.map(o => o.r)) === this.rows - 1);
+            bakes.push({ cells, bodies, vertical: d.vertical, reversed: !!d.reversed, bottom: d.vertical ? false : bottom });
+            break;
+          }
+        }
+      }
+    }
+    return bakes;
+  }
+
+  /** 焼き上がり処理。焼き上がった数を返す */
+  async _bakeTaiyaki() {
+    if (this.noSpecialEffects) return 0;
+    const bakes = this._findTaiyakiBakes();
+    if (bakes.length === 0) return 0;
+    const cfg = this.taiyakiConfig || {};
+
+    bakes.forEach(b => b.cells.forEach(o => o.el && o.el.classList.add('orb-taiyaki-bake')));
+    soundManager.playSE(SE_IDS.SHAPE_BONUS);
+    await this.sleep(550);
+    if (this._isDestroyed) return bakes.length;
+
+    for (const b of bakes) {
+      let bonus = 3 + b.bodies * 2;
+      const labels = [];
+      if (b.bottom && cfg.bottomMult > 1) {
+        bonus = Math.round(bonus * cfg.bottomMult);
+        labels.push("鉄板焼き");
+        if (cfg.tokenIds?.bottom && this.onPassiveTrigger) this.onPassiveTrigger(cfg.tokenIds.bottom);
+      }
+
+      // 消す
+      b.cells.forEach(o => {
+        if (o.el) o.el.remove();
+        if (this.state[o.r][o.c] === o) this.state[o.r][o.c] = null;
+      });
+      this.taiyakiTurnInfo.bakes++;
+      this.taiyakiTurnInfo.bodies += b.bodies;
+
+      if (!this.pureMode) {
+        await this.animateComboAdd(bonus, { id: null, name: labels.length ? `たい焼き（${labels.join("・")}）` : "たい焼き焼き上がり" });
+        if (this._isDestroyed) return bakes.length;
+      }
+
+      // にっこり: スター
+      if (cfg.starsPerBake > 0) {
+        this.taiyakiTurnInfo.stars += cfg.starsPerBake;
+        if (cfg.tokenIds?.stars && this.onPassiveTrigger) this.onPassiveTrigger(cfg.tokenIds.stars);
+      }
+      // キラキラ: 両脇のドロップを強化
+      if (cfg.enhanceNeighbors) {
+        b.cells.forEach(o => {
+          const sides = b.vertical ? [[o.r, o.c - 1], [o.r, o.c + 1]] : [[o.r - 1, o.c], [o.r + 1, o.c]];
+          sides.forEach(([rr, cc]) => {
+            const n = rr >= 0 && rr < this.rows && cc >= 0 && cc < this.cols ? this.state[rr][cc] : null;
+            if (n && !n.isEnhanced && !n.isTaiyaki && !n.isRainbow && !n.isMoveDrop) {
+              n.isEnhanced = true;
+              this.addPlusMark(n.el);
+            }
+          });
+        });
+        if (cfg.tokenIds?.enhance && this.onPassiveTrigger) this.onPassiveTrigger(cfg.tokenIds.enhance);
+      }
+      // あんこもれ: 胴の数 × N 個を月に
+      if (cfg.ankoPerBody > 0 && b.bodies > 0) {
+        const cnt = Math.round(b.bodies * cfg.ankoPerBody);
+        const cands = [];
+        this.state.forEach(row => row.forEach(o => {
+          if (o && o.type !== "dark" && this.types.includes(o.type) && !o.isRainbow && !o.isTaiyaki && !o.isMoveDrop) cands.push(o);
+        }));
+        for (let i = cands.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [cands[i], cands[j]] = [cands[j], cands[i]];
+        }
+        cands.slice(0, cnt).forEach(o => {
+          o.type = "dark";
+          o.el.className = `orb absolute flex items-center justify-center orb-shadow orb-shape-dark`;
+          const inner = o.el.querySelector('.orb-inner');
+          if (inner) {
+            inner.className = `orb-inner orb-dark shadow-lg`;
+            const ic = inner.querySelector('.material-icons-round');
+            if (ic) ic.innerText = this.icons.dark;
+          }
+        });
+        if (cfg.tokenIds?.anko && this.onPassiveTrigger) this.onPassiveTrigger(cfg.tokenIds.anko);
+      }
+      // 半分こ: 確率で頭としっぽがまた出てくる（落下後に配置）
+      if (cfg.regenChance > 0 && Math.random() < cfg.regenChance) {
+        this._taiyakiRegenPending = (this._taiyakiRegenPending || 0) + 1;
+        if (cfg.tokenIds?.regen && this.onPassiveTrigger) this.onPassiveTrigger(cfg.tokenIds.regen);
+      }
+    }
+    return bakes.length;
+  }
+
+  /** ターン終了時のたい焼き効果 */
+  async _taiyakiTurnEnd(detailedShapes = []) {
+    const cfg = this.taiyakiConfig || {};
+    if (this.noSpecialEffects) { this._taiyakiRegenPending = 0; return; }
+
+    // 売れ残り（しょんぼり）: 盤面に残っているパーツ1つにつきコンボ加算
+    if (cfg.leftoverCombo > 0 && !this.pureMode) {
+      const left = this.countTaiyakiParts();
+      if (left > 0) {
+        await this.animateComboAdd(Math.round(left * cfg.leftoverCombo), { id: cfg.tokenIds?.leftover || null, name: "売れ残りたい焼き" });
+      }
+    }
+
+    const newParts = [];
+    // 半分こ: 頭としっぽ
+    for (let i = 0; i < (this._taiyakiRegenPending || 0); i++) newParts.push("head", "tail");
+    this._taiyakiRegenPending = 0;
+    // よだれ抹茶: 風を5個以上まとめて消すと胴
+    if (cfg.woodBody?.count > 0) {
+      const hits = (detailedShapes || []).filter(d => d.color === "wood" && d.length >= (cfg.woodBody.need || 5)).length;
+      if (hits > 0) {
+        for (let i = 0; i < hits * cfg.woodBody.count; i++) newParts.push("body");
+        if (cfg.tokenIds?.wood && this.onPassiveTrigger) this.onPassiveTrigger(cfg.tokenIds.wood);
+      }
+    }
+    if (newParts.length > 0) {
+      const wasProcessing = this.processing;
+      this.processing = false;
+      this.spawnTaiyakiParts(newParts);
+      this.processing = wasProcessing;
+    }
   }
 
   findCombos() {
@@ -2755,7 +3073,7 @@ class PuzzleEngine {
         // Exclude cells that are already of the target type
         // Also check if state exists (it should)
         const orb = this.state[r][c];
-        if (orb && orb.type !== type && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && orb.type !== type && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           candidates.push({ r, c });
         }
       }
@@ -2821,7 +3139,7 @@ class PuzzleEngine {
       for (let c = 0; c < this.cols; c++) {
         const orb = this.state[r][c];
         // 虹ドロップ・ムーブドロップはそのまま残す（デッキの札は消費しない）
-        if (!orb || orb.isRainbow || orb.isMoveDrop) continue;
+        if (!orb || orb.isRainbow || orb.isMoveDrop || orb.isTaiyaki) continue;
         const type = deck[idx++] || "heart"; // Fallback to heart if deck empty (shouldn't happen)
         orb.type = type;
         orb.isBomb = false;
@@ -2863,7 +3181,7 @@ class PuzzleEngine {
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         const orb = this.state[r][c];
-        if (orb && !orb.isRainbow && !orb.isMoveDrop) cells.push(orb);
+        if (orb && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) cells.push(orb);
       }
     }
 
@@ -2929,7 +3247,7 @@ class PuzzleEngine {
     const candidates = [];
     for (let r = 0; r < this.rows; r++) {
       const orb = this.state[r]?.[col];
-      if (orb && !orb.isEnhanced && !orb.isRainbow && !orb.isMoveDrop) candidates.push(orb);
+      if (orb && !orb.isEnhanced && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) candidates.push(orb);
     }
     for (let i = candidates.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -2950,7 +3268,7 @@ class PuzzleEngine {
     cells.forEach(key => {
       const [r, c] = String(key).split(',').map(Number);
       const orb = this.state[r]?.[c];
-      if (!orb || orb.isBomb || orb.isRainbow || orb.isMoveDrop) return;
+      if (!orb || orb.isBomb || orb.isRainbow || orb.isMoveDrop || orb.isTaiyaki) return;
       orb.isBomb = true;
       if (orb.el) this.addBombMark(orb.el);
     });
@@ -2962,7 +3280,7 @@ class PuzzleEngine {
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         const orb = this.state[r][c];
-        if (orb && !orb.isBomb && !orb.isRainbow) {
+        if (orb && !orb.isBomb && !orb.isRainbow && !orb.isTaiyaki) {
           candidates.push(orb);
         }
       }
@@ -3005,7 +3323,7 @@ class PuzzleEngine {
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         const orb = this.state[r][c];
-        if (orb && !orb.isBomb && !orb.isRainbow && (!targetType || orb.type === targetType)) {
+        if (orb && !orb.isBomb && !orb.isRainbow && !orb.isTaiyaki && (!targetType || orb.type === targetType)) {
           candidates.push(orb);
         }
       }
@@ -3035,7 +3353,7 @@ class PuzzleEngine {
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         const orb = this.state[r][c];
-        if (orb && !orb.isRepeat && !orb.isRainbow) {
+        if (orb && !orb.isRepeat && !orb.isRainbow && !orb.isTaiyaki) {
           candidates.push(orb);
         }
       }
@@ -3081,7 +3399,7 @@ class PuzzleEngine {
     for (let r = startRow; r < Math.min(this.rows, startRow + numRows); r++) {
       for (let c = startCol; c < Math.min(this.cols, startCol + numCols); c++) {
         const orb = this.state[r][c];
-        if (orb && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           orb.type = color;
           orb.el.className = `orb absolute flex items-center justify-center orb-shadow orb-shape-${color}`;
           const inner = orb.el.querySelector(".orb-inner");
@@ -3124,7 +3442,7 @@ class PuzzleEngine {
 
   /** ドロップを虹ドロップに変える（ボム・リピート・スター・プラスは外す） */
   _turnIntoRainbow(orb, count = RAINBOW_DEFAULT_COUNT) {
-    if (!orb || orb.isMoveDrop) return;
+    if (!orb || orb.isMoveDrop || orb.isTaiyaki) return;
     orb.isRainbow = true;
     orb.rainbowCount = count;
     orb.type = "rainbow";
@@ -3155,7 +3473,7 @@ class PuzzleEngine {
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         const orb = this.state[r][c];
-        if (orb && !orb.isRainbow && !orb.isMoveDrop) {
+        if (orb && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki) {
           candidates.push(orb);
         }
       }
@@ -3497,7 +3815,7 @@ class PuzzleEngine {
     const targetRows = [r - 1, r + 1].filter(tr => tr >= 0 && tr < this.rows);
     targetRows.forEach(tr => {
       this.state[tr].forEach(orb => {
-        if (orb && !orb.isRainbow && !orb.isMoveDrop && Math.random() < probability) {
+        if (orb && !orb.isRainbow && !orb.isMoveDrop && !orb.isTaiyaki && Math.random() < probability) {
           orb.type = toType;
           orb.el.className = `orb absolute flex items-center justify-center orb-shadow orb-shape-${toType}`;
           const inner = orb.el.querySelector(".orb-inner");
@@ -3514,7 +3832,7 @@ class PuzzleEngine {
     const candidates = [];
     this.state.forEach(row => {
       row.forEach(orb => {
-        if (orb && !orb.isEnhanced && !orb.isMoveDrop) {
+        if (orb && !orb.isEnhanced && !orb.isMoveDrop && !orb.isTaiyaki) {
           candidates.push(orb);
         }
       });

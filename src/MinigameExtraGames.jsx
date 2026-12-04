@@ -3,6 +3,8 @@
 // 結果が確定したら onResolve(rewards, logInfo) を1回だけ呼ぶ。
 import React, { useEffect, useRef, useState } from 'react';
 import ResultBox from './MinigameResultBox.jsx';
+import TaiyakiImg from './TaiyakiImg.jsx';
+import { FishingIdle, FishingWaiting, FishingBite, MashTaiyaki, DieFace } from './MinigameTaiyaki.jsx';
 import {
   getLevelValue, describeRewards,
   FISH_TABLE, rollBigFish, formatFishSize, fishRecordKey,
@@ -71,24 +73,17 @@ export const BigFishingGame = ({ state, onResolve }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative h-40 rounded-xl overflow-hidden bg-gradient-to-b from-sky-900 to-blue-950 border border-white/10 flex items-center justify-center">
-        <div className="absolute inset-x-0 top-1/2 h-px bg-sky-300/30" />
-        {phase === 'idle' && <span className="text-slate-300 text-sm">大物を狙って竿を投げよう</span>}
-        {phase === 'waiting' && (
-          <div className="flex flex-col items-center">
-            <span className="text-3xl animate-bounce">🎣</span>
-            <span className="text-xs text-sky-200 mt-2">待っています…</span>
-          </div>
-        )}
-        {phase === 'bite' && (
-          <div className="flex flex-col items-center">
-            <span className="text-5xl font-black text-amber-300 animate-pulse">！！</span>
-            <span className="text-xs text-amber-200 mt-1">強い引き！</span>
-          </div>
-        )}
+      <div className="relative h-56 rounded-xl overflow-hidden bg-gradient-to-b from-sky-900 to-blue-950 border border-white/10 flex items-center justify-center">
+        <div className="absolute inset-x-0 top-1/3 h-px bg-sky-300/30" />
+        {phase === 'idle' && <FishingIdle text="大物たい焼きを狙って竿を投げよう" />}
+        {phase === 'waiting' && <FishingWaiting />}
+        {phase === 'bite' && <FishingBite text="強い引き！" />}
         {phase === 'caught' && catchInfo && (
           <div className="flex flex-col items-center">
-            <span className="text-6xl" data-testid="fishing-catch">{catchInfo.fish.icon}{catchInfo.second ? catchInfo.second.fish.icon : ''}</span>
+            <div className="flex items-center gap-2" data-testid="fishing-catch">
+              <TaiyakiImg n={catchInfo.fish.img} className="animate-taiyaki-bounce" style={{ width: Math.round(64 + 56 * Math.min(1, catchInfo.sizeClass.factor / 2.5)), height: Math.round(64 + 56 * Math.min(1, catchInfo.sizeClass.factor / 2.5)) }} />
+              {catchInfo.second && <TaiyakiImg n={catchInfo.second.fish.img} className="w-20 h-20 animate-taiyaki-bounce" />}
+            </div>
             <span className="text-2xl font-black text-white mt-1" data-testid="fishing-size">
               {formatFishSize(catchInfo.cm)}{catchInfo.second ? ` ＋ ${formatFishSize(catchInfo.second.cm)}` : ''}
             </span>
@@ -128,7 +123,7 @@ export const BigFishingGame = ({ state, onResolve }) => {
             const best = records[fishRecordKey(f.id)] || 0;
             return (
               <div key={f.id} className="flex justify-between bg-slate-900/60 rounded px-2 py-1 border border-white/5">
-                <span className="text-slate-300">{best > 0 ? `${f.icon} ${f.name}` : '？？？'}</span>
+                <span className="text-slate-300 inline-flex items-center gap-1 min-w-0">{best > 0 ? <><TaiyakiImg n={f.img} className="w-5 h-5 shrink-0" /><span className="truncate">{f.name}</span></> : '？？？'}</span>
                 <span className="text-amber-200 font-bold">{best > 0 ? formatFishSize(best) : '-'}</span>
               </div>
             );
@@ -143,10 +138,27 @@ export const BigFishingGame = ({ state, onResolve }) => {
 // デーモン（チャージ / 攻撃 / 防御）
 // ---------------------------------------------------------------------------
 const DEMON_MOVE_INFO = {
-  charge: { label: 'チャージ', icon: '⚡' },
-  attack: { label: '攻撃', icon: '⚔️' },
-  guard: { label: '防御', icon: '🛡️' },
+  charge: { label: 'チャージ', icon: 'bolt', color: 'text-amber-300' },
+  attack: { label: '攻撃', icon: 'whatshot', color: 'text-red-400' },
+  guard: { label: '防御', icon: 'shield', color: 'text-sky-300' },
 };
+
+// デーモン勝負のたい焼き（出した手をアイコンで頭の上に出す）
+const DemonFighter = ({ n, move, label, demon, tick }) => (
+  <div className="flex flex-col items-center">
+    <div className="h-8">
+      {move && (
+        <span key={tick} className={`material-icons-round text-3xl animate-taiyaki-bounce ${DEMON_MOVE_INFO[move].color}`}>{DEMON_MOVE_INFO[move].icon}</span>
+      )}
+    </div>
+    <TaiyakiImg
+      n={n}
+      className="w-24 h-24"
+      style={demon ? { transform: 'scaleX(-1)', filter: 'hue-rotate(-40deg) saturate(1.6) brightness(0.85) drop-shadow(0 0 8px rgba(239,68,68,0.6))' } : undefined}
+    />
+    <div className="text-[11px] text-slate-400 mb-1">{label}</div>
+  </div>
+);
 
 const ChargeBar = ({ value, color }) => (
   <div className="flex gap-1 justify-center">
@@ -200,13 +212,11 @@ export const DemonGame = ({ state, onResolve }) => {
       </p>
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-slate-900/60 rounded-xl p-2 text-center border border-white/5">
-          <div className="text-4xl">{last ? DEMON_MOVE_INFO[last.player].icon : '🧑'}</div>
-          <div className="text-[11px] text-slate-400 mb-1">あなた</div>
+          <DemonFighter n={result ? (result.winner === 'player' ? 4 : result.winner === 'demon' ? 23 : 5) : 1} move={last?.player} label="あなた" tick={round} />
           <ChargeBar value={pc} color="bg-amber-300" />
         </div>
         <div className="bg-slate-900/60 rounded-xl p-2 text-center border border-red-500/20">
-          <div className="text-4xl">{last ? DEMON_MOVE_INFO[last.demon].icon : '😈'}</div>
-          <div className="text-[11px] text-slate-400 mb-1">デーモン</div>
+          <DemonFighter n={result ? (result.winner === 'demon' ? 6 : 16) : 6} move={last?.demon} label="デーモンたい焼き" demon tick={round} />
           <ChargeBar value={dc} color="bg-red-500" />
         </div>
       </div>
@@ -229,7 +239,7 @@ export const DemonGame = ({ state, onResolve }) => {
               disabled={m === 'attack' && pc <= 0}
               className="bg-slate-700 hover:bg-slate-600 border border-white/10 rounded-xl py-3 flex flex-col items-center active:scale-95 disabled:opacity-40"
             >
-              <span className="text-2xl">{DEMON_MOVE_INFO[m].icon}</span>
+              <span className={`material-icons-round text-3xl ${DEMON_MOVE_INFO[m].color}`}>{DEMON_MOVE_INFO[m].icon}</span>
               <span className="text-[11px] text-slate-200 font-bold mt-1">{DEMON_MOVE_INFO[m].label}</span>
             </button>
           ))}
@@ -316,6 +326,7 @@ export const DuoMashGame = ({ state, onResolve }) => {
       <div className="h-2 bg-slate-900 rounded-full overflow-hidden">
         <div className="h-full bg-amber-400" style={{ width: `${(remaining / DUO_MASH_DURATION_MS) * 100}%` }} />
       </div>
+      <MashTaiyaki taps={taps} active={phase === 'playing'} n={10} max={DUO_MASH_MULT_THRESHOLD} />
       <p className="text-[11px] text-slate-400 text-center">
         左右を交互に押そう（同じボタンの連続は数えない）。{DUO_MASH_FAIL_THRESHOLD}回未満は代償／{DUO_MASH_ENERGY_THRESHOLD}回でエネルギー+5／{DUO_MASH_MULT_THRESHOLD}回で倍率×3／{DUO_MASH_LEVELUP_THRESHOLD}回でLvUP
       </p>
@@ -341,7 +352,6 @@ export const DuoMashGame = ({ state, onResolve }) => {
 // ---------------------------------------------------------------------------
 // ダブルダイス（1つずつ目が決まる。ゾロ目ボーナス・悪い目のゾロ目は反転）
 // ---------------------------------------------------------------------------
-const DIE_FACE_CHARS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
 export const DoubleDiceGame = ({ state, onResolve }) => {
   const maxRerolls = getLevelValue(state.values, state.level, 0);
@@ -408,12 +418,8 @@ export const DoubleDiceGame = ({ state, onResolve }) => {
       <div className="grid grid-cols-2 gap-3">
         {[0, 1].map(i => (
           <div key={i} className="flex flex-col items-center">
-            <div
-              className={`text-7xl leading-none text-white ${rollingIdx === i ? 'animate-spin' : ''}`}
-              data-testid={`dice-face-${i}`}
-              style={{ animationDuration: '0.4s' }}
-            >
-              {faces[i] ? DIE_FACE_CHARS[faces[i]] : '🎲'}
+            <div data-testid={`dice-face-${i}`} data-face={faces[i] || ''}>
+              <DieFace face={faces[i]} rolling={rollingIdx === i} size={88} n={i === 0 ? 29 : 40} />
             </div>
             <div className="text-[11px] text-slate-300 mt-1 font-bold min-h-[1rem]">
               {rollingIdx !== i && faces[i] ? faceLabel(faces[i], faces[1 - i]) : ''}
@@ -458,11 +464,11 @@ export const DoubleDiceGame = ({ state, onResolve }) => {
 // ハイアンドロー（勝つ限りダブルアップ。負けると積み上げた効果を全て失う）
 // ---------------------------------------------------------------------------
 const Card = ({ value, open, highlight }) => (
-  <div className={`w-12 h-16 rounded-lg flex items-center justify-center text-2xl font-black border-2 transition-all ${open
+  <div className={`w-14 h-20 rounded-lg flex items-center justify-center text-2xl font-black border-2 transition-all ${open
     ? `bg-white text-slate-900 ${highlight ? 'border-amber-400' : 'border-slate-300'}`
     : 'bg-gradient-to-b from-indigo-600 to-indigo-900 text-indigo-200 border-indigo-300/50'}`}
   >
-    {open ? value : '？'}
+    {open ? value : <TaiyakiImg n={12} className="w-10 h-10" />}
   </div>
 );
 
@@ -526,7 +532,7 @@ export const HighLowGame = ({ state, onResolve, onEvent }) => {
       <p className="text-[11px] text-slate-400 text-center">自分の2枚の合計が、相手の合計より「ハイ」か「ロー」かを当てよう</p>
       <div className="flex flex-col gap-2 bg-emerald-950/60 rounded-xl p-3 border border-emerald-500/20">
         <div className="flex items-center justify-between">
-          <span className="text-xs text-slate-300 w-12">相手</span>
+          <span className="text-xs text-slate-300 w-14 flex flex-col items-center"><TaiyakiImg n={24} className="w-9 h-9" style={{ transform: 'scaleX(-1)' }} />相手</span>
           <div className="flex gap-2" data-testid="highlow-dealer">
             <Card value={hand.dealer[0]} open />
             <Card value={hand.dealer[1]} open={dealerOpen} />
@@ -534,7 +540,7 @@ export const HighLowGame = ({ state, onResolve, onEvent }) => {
           <span className="text-sm font-bold text-white w-12 text-right">{dealerOpen ? dSum : '?'}</span>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-xs text-slate-300 w-12">あなた</span>
+          <span className="text-xs text-slate-300 w-14 flex flex-col items-center"><TaiyakiImg n={1} className="w-9 h-9" />あなた</span>
           <div className="flex gap-2" data-testid="highlow-player">
             <Card value={hand.player[0]} open />
             <Card value={hand.player[1]} open={playerOpen} highlight />
@@ -579,7 +585,7 @@ export const HighLowGame = ({ state, onResolve, onEvent }) => {
 // ---------------------------------------------------------------------------
 // ランニング（タップでジャンプして障害物を避ける。走った距離で効果）
 // ---------------------------------------------------------------------------
-const RUN_VIEW_H = 150;
+const RUN_VIEW_H = 190;
 const RUN_GROUND = 24; // 地面の高さ（px）
 
 export const RunningGame = ({ state, onResolve }) => {
@@ -661,18 +667,23 @@ export const RunningGame = ({ state, onResolve }) => {
         {view.obstacles.map((o, i) => (
           <div
             key={i}
-            className="absolute bg-red-500 rounded-t border border-red-300/60"
-            style={{ left: o.x, bottom: RUN_GROUND, width: RUNNER.obstacleW, height: o.h }}
-          />
+            className="absolute rounded-t-md border-2 border-stone-950/70"
+            style={{ left: o.x, bottom: RUN_GROUND, width: RUNNER.obstacleW, height: o.h, background: 'linear-gradient(#7f1d1d, #450a0a)' }}
+          >
+            <TaiyakiImg n={23} className="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 max-w-none" />
+          </div>
         ))}
-        <div
-          className="absolute text-2xl leading-none"
-          style={{ left: RUNNER.playerX, bottom: RUN_GROUND + view.y, width: RUNNER.playerSize, height: RUNNER.playerSize, transform: 'scaleX(-1)' }}
-        >
-          🏃
-        </div>
+        <TaiyakiImg
+          n={view.over && !view.cleared ? 16 : 37}
+          className="absolute"
+          style={{
+            left: RUNNER.playerX - 6, bottom: RUN_GROUND + view.y - 2,
+            width: RUNNER.playerSize + 12, height: RUNNER.playerSize + 12,
+            transform: `scaleX(-1) rotate(${view.y > 0 ? -12 : Math.sin((view.distancePx || 0) / 12) * 6}deg)`,
+          }}
+        />
         {phase === 'ready' && (
-          <div className="absolute inset-0 flex items-center justify-center text-slate-300 text-sm">タップでジャンプ</div>
+          <div className="absolute inset-0 flex items-center justify-center text-slate-300 text-sm font-bold">たい焼きを走らせよう（タップでジャンプ）</div>
         )}
       </div>
       {phase === 'done' && rewards ? (

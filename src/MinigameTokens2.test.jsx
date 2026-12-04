@@ -144,8 +144,8 @@ describe('ダブルダイス', () => {
       render(<MinigameModal state={state} onResolve={onResolve} onClose={() => {}} />);
       fireEvent.click(screen.getByTestId('dice-roll'));
       act(() => { vi.advanceTimersByTime(750); });
-      expect(screen.getByTestId('dice-face-0').textContent).not.toBe('🎲');
-      expect(screen.getByTestId('dice-face-1').textContent).toBe('🎲');
+      expect(screen.getByTestId('dice-face-0').getAttribute('data-face')).not.toBe('');
+      expect(screen.getByTestId('dice-face-1').getAttribute('data-face')).toBe('');
       act(() => { vi.advanceTimersByTime(2000); });
       expect(onResolve).toHaveBeenCalledTimes(1);
     } finally {

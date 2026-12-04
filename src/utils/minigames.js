@@ -137,24 +137,24 @@ export const getJankenFinalRewards = (streak, perWin, drawBonusCount = 0) => [
   ...Array.from({ length: drawBonusCount }, () => JANKEN_DRAW_BONUS).flat(),
 ];
 
-// --- 釣り ---------------------------------------------------------------------
+// --- 釣り（釣れるのはぜんぶたい焼き。img はたい焼き画像の番号） -----------------
 
 export const FISH_TABLE = [
   // ハズレ（代償）
-  { id: 'boot', name: '長靴', icon: '👢', weight: 10, rewards: [{ type: 'mult', value: 0.5, duration: 2 }] },
-  { id: 'can', name: '空き缶', icon: '🥫', weight: 6, rewards: [{ type: 'energy', value: -3 }] },
-  { id: 'jellyfish', name: 'クラゲ', icon: '🪼', weight: 6, rewards: [{ type: 'stars_add', value: -15 }] },
+  { id: 'boot', name: '黒焦げたい焼き', icon: '', img: 23, weight: 10, rewards: [{ type: 'mult', value: 0.5, duration: 2 }] },
+  { id: 'can', name: 'かじられたい焼き', icon: '', img: 19, weight: 6, rewards: [{ type: 'energy', value: -3 }] },
+  { id: 'jellyfish', name: '汗だくたい焼き', icon: '', img: 35, weight: 6, rewards: [{ type: 'stars_add', value: -15 }] },
   // アタリ
-  { id: 'small_fish', name: '小魚', icon: '🐟', weight: 18, rewards: [{ type: 'stars_add', value: 15 }] },
-  { id: 'sea_bream', name: 'タイ', icon: '🐠', weight: 10, rewards: [{ type: 'stars_mult', value: 2 }] },
-  { id: 'octopus', name: 'タコ', icon: '🐙', weight: 11, rewards: [{ type: 'energy', value: 5 }] },
-  { id: 'pufferfish', name: 'フグ', icon: '🐡', weight: 11, rewards: [{ type: 'combo_add', value: 15, duration: 3 }] },
-  { id: 'eel', name: 'ウナギ', icon: '🐍', weight: 10, rewards: [{ type: 'time', value: 8, duration: 3 }] },
-  { id: 'swordfish', name: 'カジキ', icon: '🗡️', weight: 7, rewards: [{ type: 'mult_add', value: 3, duration: 3 }] },
-  { id: 'tuna', name: 'マグロ', icon: '🐋', weight: 6, rewards: [{ type: 'mult', value: 3, duration: 3 }] },
-  { id: 'legend', name: '伝説の魚', icon: '🐉', weight: 3, rewards: [{ type: 'token', rarity: 3 }] },
+  { id: 'small_fish', name: 'ちびたい焼き', icon: '', img: 2, weight: 18, rewards: [{ type: 'stars_add', value: 15 }] },
+  { id: 'sea_bream', name: '金のたい焼き', icon: '', img: 4, weight: 10, rewards: [{ type: 'stars_mult', value: 2 }] },
+  { id: 'octopus', name: '抹茶たい焼き', icon: '', img: 30, weight: 11, rewards: [{ type: 'energy', value: 5 }] },
+  { id: 'pufferfish', name: 'ふくれたい焼き', icon: '', img: 6, weight: 11, rewards: [{ type: 'combo_add', value: 15, duration: 3 }] },
+  { id: 'eel', name: 'くねくねたい焼き', icon: '', img: 28, weight: 10, rewards: [{ type: 'time', value: 8, duration: 3 }] },
+  { id: 'swordfish', name: '四つ足たい焼き', icon: '', img: 38, weight: 7, rewards: [{ type: 'mult_add', value: 3, duration: 3 }] },
+  { id: 'tuna', name: '桜たい焼き', icon: '', img: 8, weight: 6, rewards: [{ type: 'mult', value: 3, duration: 3 }] },
+  { id: 'legend', name: '伝説の抹茶たい焼き', icon: '', img: 29, weight: 3, rewards: [{ type: 'token', rarity: 3 }] },
   {
-    id: 'treasure', name: '宝箱', icon: '🎁', weight: 2,
+    id: 'treasure', name: 'たい焼き屋台セット', icon: '', img: 1, weight: 2,
     rewards: [
       { type: 'stars_mult', value: 3 },
       { type: 'levelup', value: 3 },

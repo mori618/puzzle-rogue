@@ -7198,6 +7198,156 @@ exports[`calcTurnResult > 全トークン単体のスナップショット 1`] =
     "shapes": 12,
     "spread": 7,
   },
+  "taiyaki_anko@Lv1": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_anko@Lv2": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_anko@Lv3": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_eat_head@Lv1": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_eat_head@Lv2": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_eat_head@Lv3": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_flat@Lv1": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_flat@Lv2": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_flat@Lv3": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_half@Lv1": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_half@Lv2": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_half@Lv3": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_matcha@Lv1": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_matcha@Lv2": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_matcha@Lv3": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_sad@Lv1": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_sad@Lv2": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_sad@Lv3": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_smile@Lv1": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_smile@Lv2": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_smile@Lv3": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_sparkle@Lv1": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_sparkle@Lv2": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_sparkle@Lv3": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_stand@Lv1": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_stand@Lv2": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_stand@Lv3": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_turn@Lv1": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_turn@Lv2": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
+  "taiyaki_turn@Lv3": {
+    "monoFire": 6,
+    "shapes": 12,
+    "spread": 7,
+  },
   "tempo_rhythm@Lv1": {
     "monoFire": 6,
     "shapes": 12,
