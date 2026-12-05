@@ -675,7 +675,7 @@ export const RunningGame = ({ state, onResolve }) => {
             alt=""
             draggable={false}
             className="absolute pointer-events-none"
-            style={{ left: o.x - 5, bottom: RUN_GROUND - 2, width: RUNNER.obstacleW + 10, height: o.h + 10, objectFit: 'fill' }}
+            style={{ left: o.x - 5, bottom: RUN_GROUND - 2, width: RUNNER.obstacleW + 10, height: o.h + 10, objectFit: 'cover', objectPosition: 'top' }}
           />
         ))}
         <TaiyakiImg
