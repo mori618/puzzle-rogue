@@ -1,7 +1,7 @@
 import { MAX_COMBO, MAX_TARGET } from '../constants/gameConstants.js';
 import { ALL_TOKEN_BASES } from '../constants/tokens.js';
 import { formatJapaneseNumber } from '../utils/numberUtils.js';
-import { taiyakiImg, TAIYAKI_PART_IMAGE } from '../constants/taiyaki.js';
+import { taiyakiImg, taiyakiUi as taiyakiUiImg, TAIYAKI_PART_IMAGE } from '../constants/taiyaki.js';
 
 // 1ターンの消去回数（リピートの再消去を含む）がこれを超えたら、自動で早送りにする
 const AUTO_FAST_FORWARD_CLEARS = 20;
@@ -2749,6 +2749,32 @@ class PuzzleEngine {
     return bakes;
   }
 
+  /** 焼き上がりの湯気とキラキラ（fx_bake）を、たい焼きの中心に出す */
+  _showBakeFx(bake) {
+    try {
+      if (!this.container || typeof document === 'undefined') return;
+      const els = bake.cells.map(o => o.el).filter(Boolean);
+      if (!els.length) return;
+      const cRect = this.container.getBoundingClientRect();
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      els.forEach(el => {
+        const r = el.getBoundingClientRect();
+        minX = Math.min(minX, r.left); minY = Math.min(minY, r.top);
+        maxX = Math.max(maxX, r.right); maxY = Math.max(maxY, r.bottom);
+      });
+      const img = document.createElement('img');
+      img.src = taiyakiUiImg('fx_bake');
+      img.alt = '';
+      img.className = 'board-bake-fx';
+      const size = Math.max(maxX - minX, maxY - minY) * 1.25 || 120;
+      img.style.width = `${size}px`;
+      img.style.left = `${(minX + maxX) / 2 - cRect.left}px`;
+      img.style.top = `${(minY + maxY) / 2 - cRect.top}px`;
+      this.container.appendChild(img);
+      setTimeout(() => img.remove(), 900);
+    } catch { /* 演出のみなので失敗しても無視 */ }
+  }
+
   /** 焼き上がり処理。焼き上がった数を返す */
   async _bakeTaiyaki() {
     if (this.noSpecialEffects) return 0;
@@ -2757,6 +2783,7 @@ class PuzzleEngine {
     const cfg = this.taiyakiConfig || {};
 
     bakes.forEach(b => b.cells.forEach(o => o.el && o.el.classList.add('orb-taiyaki-bake')));
+    bakes.forEach(b => this._showBakeFx(b));
     soundManager.playSE(SE_IDS.SHAPE_BONUS);
     await this.sleep(550);
     if (this._isDestroyed) return bakes.length;

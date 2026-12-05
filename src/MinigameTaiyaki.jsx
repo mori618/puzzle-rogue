@@ -1,7 +1,7 @@
 // ミニゲームで使うたい焼きの演出部品（MinigameModal / MinigameExtraGames で共通）
 import React from 'react';
 import TaiyakiImg from './TaiyakiImg.jsx';
-import { TAIYAKI_FX } from './constants/taiyaki.js';
+import { TAIYAKI_FX, taiyakiUi, sceneBg } from './constants/taiyaki.js';
 
 // 釣りの水中演出（大物釣りでも使う）
 export const FishingIdle = ({ text }) => (
@@ -11,19 +11,19 @@ export const FishingIdle = ({ text }) => (
       <TaiyakiImg n={30} className="w-8 h-8 animate-taiyaki-swim" style={{ animationDelay: '-1.2s' }} />
       <TaiyakiImg n={8} className="w-9 h-9 animate-taiyaki-swim" style={{ animationDelay: '-2s' }} />
     </div>
-    <span className="text-slate-200 text-sm font-bold">{text}</span>
+    <span className="text-white text-sm font-bold px-3 py-1 rounded-full bg-black/45">{text}</span>
   </div>
 );
 export const FishingWaiting = () => (
   <div className="flex flex-col items-center">
     <TaiyakiImg n={13} className="w-20 h-20 animate-taiyaki-float" />
-    <span className="text-xs text-sky-200 mt-2">待っています…</span>
+    <span className="text-xs text-white mt-2 px-2 rounded bg-black/40">待っています…</span>
   </div>
 );
 export const FishingBite = ({ text }) => (
   <div className="flex flex-col items-center">
     <TaiyakiImg n={3} className="w-24 h-24 animate-taiyaki-shake" />
-    <span className="text-lg font-black text-amber-300 animate-pulse">{text}</span>
+    <span className="text-lg font-black text-amber-200 animate-pulse px-3 rounded bg-black/45">{text}</span>
   </div>
 );
 
@@ -32,13 +32,16 @@ export const FishingBite = ({ text }) => (
 export const MashTaiyaki = ({ taps, active, n, max = 60 }) => {
   const grow = Math.min(1, taps / max);
   return (
-    <div className="flex justify-center h-28 items-center">
+    <div className="relative mx-auto w-52 h-52 rounded-2xl overflow-hidden border-2 border-amber-900/60 flex items-center justify-center" style={sceneBg('bg_mash')}>
       <TaiyakiImg
         key={taps}
         n={taps >= max ? TAIYAKI_FX.great : n}
         className={active ? 'animate-taiyaki-shake' : ''}
-        style={{ width: `${64 + grow * 48}px`, height: `${64 + grow * 48}px`, filter: `saturate(${1 + grow}) brightness(${1 + grow * 0.15})` }}
+        style={{ width: `${70 + grow * 60}px`, height: `${70 + grow * 60}px`, filter: `saturate(${1 + grow}) brightness(${1 + grow * 0.15}) drop-shadow(0 3px 4px rgba(0,0,0,0.6))` }}
       />
+      {grow > 0.3 && (
+        <img src={taiyakiUi('fx_steam')} alt="" className="absolute top-1 right-6 w-12 animate-taiyaki-steam pointer-events-none" style={{ opacity: grow }} />
+      )}
     </div>
   );
 };
