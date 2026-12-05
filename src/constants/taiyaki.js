@@ -62,3 +62,24 @@ export const TAIYAKI_FX = {
 
 /** たい焼きドロップのパーツ画像（頭・胴・しっぽ） */
 export const TAIYAKI_PART_IMAGE = { head: 25, body: 26, tail: 27 };
+
+/** GPT生成のUI素材（public/taiyaki/ui/{name}.webp） */
+export const taiyakiUi = (name) => `${BASE}taiyaki/ui/${name}.webp`;
+
+/** ミニゲームごとの背景 */
+export const MINIGAME_BG = {
+  fishing: 'bg_fishing', fishing_big: 'bg_fishing',
+  janken: 'bg_janken',
+  demon: 'bg_demon',
+  mash: 'bg_mash', mash_duo: 'bg_mash',
+  dice: 'bg_table', dice_duo: 'bg_table', highlow: 'bg_table', target: 'bg_table', target_pro: 'bg_table',
+  running: 'bg_running',
+};
+
+// ミニゲームの表示エリア背景
+export const sceneBg = (name, extra = {}) => ({
+  backgroundImage: `url(${taiyakiUi(name)})`,
+  backgroundSize: 'cover',
+  backgroundPosition: 'center',
+  ...extra,
+});
