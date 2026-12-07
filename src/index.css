@@ -3189,3 +3189,52 @@ button:disabled {
   100% { transform: translateX(-30px) scaleX(-1); }
 }
 .animate-taiyaki-swim { animation: taiyaki-swim 3s linear infinite; }
+
+/* ===== 屋台看板の枠（ui_panel） ===== */
+.taiyaki-panel {
+  border-style: solid;
+  border-width: 58px 34px 44px;
+  border-image-source: var(--panel-img);
+  border-image-slice: 185 105 135 fill;
+  border-image-width: 58px 34px 44px;
+  border-image-repeat: stretch;
+  padding: 4px 2px 2px;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6));
+}
+.taiyaki-panel-scroll {
+  max-height: calc(94vh - 110px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* 結果演出（fx_great / fx_fail）と焼き上がり（fx_bake） */
+@keyframes taiyaki-fx-pop {
+  0% { transform: translate(-50%, -50%) scale(0.3) rotate(-10deg); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.15) rotate(0); opacity: 0; }
+}
+.taiyaki-fx-pop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  animation: taiyaki-fx-pop 0.9s ease-out forwards;
+}
+@keyframes taiyaki-fx-ring {
+  0% { transform: scale(0.6) rotate(-8deg); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: scale(1.1) rotate(0); opacity: 1; }
+}
+.taiyaki-fx-ring { animation: taiyaki-fx-ring 0.6s ease-out both; }
+@keyframes taiyaki-steam {
+  0% { transform: translateY(6px) scale(0.9); opacity: 0; }
+  40% { opacity: 0.85; }
+  100% { transform: translateY(-14px) scale(1.05); opacity: 0; }
+}
+.animate-taiyaki-steam { animation: taiyaki-steam 1.8s ease-out infinite; }
+.board-bake-fx {
+  position: absolute;
+  pointer-events: none;
+  z-index: 60;
+  transform: translate(-50%, -50%);
+  animation: taiyaki-fx-pop 0.8s ease-out forwards;
+}

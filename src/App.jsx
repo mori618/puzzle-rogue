@@ -19,6 +19,8 @@ import { TurnCycleInfo } from "./GameHud";
 import { getAttributeArc } from "./utils/hudUtils.js";
 import MinigameModal from "./MinigameModal";
 import TaiyakiImg from './TaiyakiImg.jsx';
+import { TaiyakiPanel, NorenTitle } from './TaiyakiFrame.jsx';
+import { taiyakiUi } from './constants/taiyaki.js';
 import playLog from "./utils/playLogger";
 import { loadTitleState, isTitleSealedActive } from "./utils/titleManager";
 import { ALL_TOKEN_BASES } from './constants/tokens.js';
@@ -1360,13 +1362,11 @@ const App = () => {
               const chestListText = (list) => (list || []).map(k => `「${resultInfo[k]?.label || k}」`).join('');
               return (
                 <div className="fixed inset-0 z-[320] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
-                  <div className={`bg-slate-800 w-full max-w-lg max-h-[94vh] overflow-y-auto rounded-2xl p-5 border shadow-2xl ${isDouble ? 'border-amber-400/60' : 'border-amber-400/30'}`}>
-                    <div className="flex items-center justify-center gap-2 mb-1">
-                      <TaiyakiImg n={isDouble ? 3 : 24} className="w-11 h-11" />
-                      <h3 className="text-2xl font-bold font-display text-white text-center italic">
-                        {isDouble ? 'ダブルアップチャンス！' : gambleState.tokenName || 'ギャンブル'}
-                      </h3>
-                    </div>
+                  <TaiyakiPanel className="w-full max-w-lg">
+                    <NorenTitle icon={<TaiyakiImg n={isDouble ? 3 : 24} className="w-9 h-9 shrink-0" />}>
+                      {isDouble ? 'ダブルアップチャンス！' : gambleState.tokenName || 'ギャンブル'}
+                    </NorenTitle>
+                    <div className="taiyaki-panel-scroll px-1">
                     <p className="text-xs text-slate-400 text-center mb-5">
                       {picked === null
                         ? `${chestListText(isDouble
@@ -1395,7 +1395,7 @@ const App = () => {
                             disabled={isOpen}
                             className={`aspect-square rounded-xl flex flex-col items-center justify-center border-2 transition-all active:scale-95 ${isOpen
                               ? (isPicked ? 'bg-slate-700 border-amber-300 scale-105' : 'bg-slate-900/60 border-white/5 opacity-50')
-                              : 'bg-gradient-to-b from-amber-800/70 to-stone-900 border-amber-400/70 hover:brightness-110'}`}
+                              : 'border-transparent hover:brightness-110'}`}
                           >
                             {isOpen ? (
                               <>
@@ -1403,7 +1403,10 @@ const App = () => {
                                 <span className={`text-[12px] font-bold mt-1 ${info.color}`}>{info.label}</span>
                               </>
                             ) : (
-                              <TaiyakiImg n={isDouble ? [29, 8, 4][idx % 3] : [1, 30, 32][idx % 3]} className="w-20 h-20 animate-taiyaki-float" style={{ animationDelay: `${idx * -0.4}s` }} />
+                              <div className="relative w-full h-full flex items-center justify-center">
+                                <img src={taiyakiUi('gamble_bag')} alt="" draggable={false} className="w-[86%] h-[86%] object-contain animate-taiyaki-float drop-shadow-lg" style={{ animationDelay: `${idx * -0.4}s`, filter: isDouble ? 'hue-rotate(35deg) saturate(1.3)' : undefined }} />
+                                <img src={taiyakiUi('fx_steam')} alt="" draggable={false} className="absolute -top-2 right-1 w-7 animate-taiyaki-steam pointer-events-none" style={{ animationDelay: `${idx * -0.6}s` }} />
+                              </div>
                             )}
                           </button>
                         );
@@ -1434,7 +1437,8 @@ const App = () => {
                         )}
                       </div>
                     )}
-                  </div>
+                    </div>
+                  </TaiyakiPanel>
                 </div>
               );
             })()
