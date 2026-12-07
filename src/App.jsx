@@ -248,7 +248,6 @@ const App = () => {
 
   if (showTitle) {
     return (
-      <>
       <TitleScreen
         hasSaveData={hasSaveData}
         onContinue={() => {
@@ -267,17 +266,8 @@ const App = () => {
         onEncyclopedia={() => setShowEncyclopedia(true)}
         onPractice={handleStartPractice}
         onUIPreview={() => setShowUIPreview(true)}
+        onDebug={() => setShowDebug(true)}
       />
-      {debugMode && (
-        <button
-          data-testid="debug-open"
-          onClick={() => setShowDebug(true)}
-          className="fixed bottom-2 left-2 z-[290] px-3 py-1.5 rounded-lg bg-black/70 border border-amber-300/60 text-amber-300 text-xs font-bold active:scale-95"
-        >
-          デバッグ
-        </button>
-      )}
-      </>
     );
   }
 

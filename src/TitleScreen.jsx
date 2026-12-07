@@ -79,6 +79,7 @@ const TitleScreen = ({
     onEncyclopedia,
     onPractice,
     onUIPreview,
+    onDebug,
     onEndless
 }) => {
     const [showTitleEncyclopedia, setShowTitleEncyclopedia] = useState(false);
@@ -264,6 +265,7 @@ const TitleScreen = ({
                         {onSettings && <UtilButton icon="settings" label="設定" onClick={onSettings} />}
                         {onCredits && <UtilButton icon="info_outline" label="クレジット" onClick={onCredits} />}
                         {onUIPreview && <UtilButton icon="visibility" label="UI Preview" onClick={onUIPreview} />}
+                        {onDebug && <UtilButton icon="bug_report" label="デバッグ" onClick={onDebug} />}
                     </div>
                     <DevUpdateInfo />
                 </div>
