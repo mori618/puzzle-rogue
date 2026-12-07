@@ -12,6 +12,8 @@ import SettingsScreen from "./SettingsScreen";
 import StartOptionScreen from "./StartOptionScreen";
 import TokenEncyclopediaScreen from "./TokenEncyclopediaScreen";
 import UIPreviewScreen from "./UIPreviewScreen";
+import DebugScreen from "./DebugScreen";
+import { isDebugMode } from "./utils/debugMode";
 import TitleEncyclopediaScreen from "./TitleEncyclopediaScreen";
 import TitleInfoPanel, { EquippedTitleChip } from "./TitleInfoPanel";
 import PlayLogPanel from "./PlayLogPanel";
@@ -153,6 +155,8 @@ const App = () => {
   const [showSlotExpandConfirm, setShowSlotExpandConfirm] = React.useState(false);
   const [sellConfirmToken, setSellConfirmToken] = React.useState(null); // 売却確認ダイアログ対象
   const [showUIPreview, setShowUIPreview] = React.useState(false);
+  const [showDebug, setShowDebug] = React.useState(false);
+  const debugMode = React.useMemo(() => isDebugMode(), []);
   // ゲームプレイ中の二つ名表示・切り替え
   const [equippedTitle, setEquippedTitle] = React.useState(() => loadTitleState().equippedTitle);
   const [showTitleInfo, setShowTitleInfo] = React.useState(false);
@@ -186,6 +190,10 @@ const App = () => {
     },
     onPickUp: () => soundManager.playSE(SE_IDS.DRAG_START),
   });
+
+  if (showDebug) {
+    return <DebugScreen onClose={() => setShowDebug(false)} />;
+  }
 
   if (showUIPreview) {
     return (
@@ -258,6 +266,7 @@ const App = () => {
         onEncyclopedia={() => setShowEncyclopedia(true)}
         onPractice={handleStartPractice}
         onUIPreview={() => setShowUIPreview(true)}
+        onDebug={() => setShowDebug(true)}
       />
     );
   }
@@ -265,6 +274,15 @@ const App = () => {
 
   return (
     <div className="bg-background-dark font-display text-slate-100 h-[100dvh] overflow-hidden flex justify-center w-full">
+      {debugMode && (
+        <button
+          data-testid="debug-open"
+          onClick={() => setShowDebug(true)}
+          className="fixed bottom-2 left-2 z-[290] px-3 py-1.5 rounded-lg bg-black/70 border border-amber-300/60 text-amber-300 text-xs font-bold active:scale-95"
+        >
+          デバッグ
+        </button>
+      )}
       {/* 並び替え中に指へ追従するトークン */}
       {tokenReorder.drag && (
         <div
