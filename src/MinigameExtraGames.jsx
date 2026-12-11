@@ -678,7 +678,7 @@ export const RunningGame = ({ state, onResolve }) => {
             draggable={false}
             className="absolute pointer-events-none"
             style={{
-              left: o.x - 5, bottom: RUN_GROUND - 2, width: RUNNER.obstacleW + 10, height: o.h + 10, objectFit: 'cover', objectPosition: 'top',
+              left: o.x - 5, bottom: RUN_GROUND - 2, width: RUNNER.obstacleW + 10, height: o.h + 10, objectFit: 'cover', objectPosition: 'center bottom',
               // 白いふちと赤い光で、背景の屋台と見分けやすくする
               filter: 'drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 0 6px rgba(255, 70, 50, 0.95))',
             }}
