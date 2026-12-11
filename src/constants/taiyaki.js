@@ -60,6 +60,11 @@ export const TAIYAKI_FX = {
   bitten: [1, 19, 17, 18, 20, 21, 22],
 };
 
+/** たい焼きシリーズ共通: パズル終了後に頭・胴・しっぽ1セットが出てくる確率 */
+export const TAIYAKI_SET_CHANCE = 0.35;
+/** 盤面のたい焼きパーツがこの数以上あるときは、新しく出さない（共通の出現・屋台・よだれ抹茶） */
+export const TAIYAKI_MAX_PARTS = 9;
+
 /** たい焼きドロップのパーツ画像（頭・胴・しっぽ） */
 export const TAIYAKI_PART_IMAGE = { head: 25, body: 26, tail: 27 };
 

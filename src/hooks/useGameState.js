@@ -19,6 +19,7 @@ import { formatNum, getEffectiveCost, getTokenDescription, getTokenDynamicInfo, 
 import { formatJapaneseNumber } from '../utils/numberUtils.js';
 import { buildEffectiveTokens, resolveCopiedToken, getBuffsInEffect, decrementBuffDurations, isTrialStageActive } from '../utils/effectiveTokens.js';
 import { PuzzleEngine } from '../engine/PuzzleEngine.js';
+import { TAIYAKI_SET_CHANCE, TAIYAKI_MAX_PARTS } from '../constants/taiyaki.js';
 import { calcTurnResult } from '../engine/comboCalculator.js';
 import { buildTurnBreakdown } from '../engine/turnBreakdown.js';
 import { getMoveTimeRhythmEffect } from '../utils/moveTimeRhythm.js';
@@ -1271,8 +1272,8 @@ export const useGameState = () => {
       // --- たい焼きシリーズ ---
       {
         const tcfg = {
-          skyfallChance: 0, allowTurn: false, allowNoBody: false,
-          starsPerBake: 0, enhanceNeighbors: 0, ankoPerBody: 0, regenChance: 0,
+          setChance: 0, allowTurn: false, allowNoBody: false, bakeBonus: 0,
+          starsPerBake: 0, enhanceNeighbors: 0, ankoPerBody: 0, doubleChance: 0,
           bottomMult: 1, leftoverCombo: 0, woodBody: { need: 5, count: 0 }, tokenIds: {},
         };
         let hasTaiyaki = false;
@@ -1285,16 +1286,16 @@ export const useGameState = () => {
             case 'taiyaki_star': tcfg.starsPerBake += v; tcfg.tokenIds.stars = tid; break;
             case 'taiyaki_enhance': tcfg.enhanceNeighbors = Math.max(tcfg.enhanceNeighbors, v); tcfg.tokenIds.enhance = tid; break;
             case 'taiyaki_leftover': tcfg.leftoverCombo += v; tcfg.tokenIds.leftover = tid; break;
-            case 'taiyaki_turn': tcfg.allowTurn = true; if (v >= 1) tcfg.allowNoBody = true; break;
+            case 'taiyaki_turn': tcfg.allowTurn = true; if (v >= 1) tcfg.allowNoBody = true; if (v >= 2) tcfg.bakeBonus = Math.max(tcfg.bakeBonus, 2); break;
             case 'taiyaki_anko': tcfg.ankoPerBody += v; tcfg.tokenIds.anko = tid; break;
-            case 'taiyaki_regen': tcfg.regenChance = Math.min(1, tcfg.regenChance + v); tcfg.tokenIds.regen = tid; break;
-            case 'taiyaki_wood_body': tcfg.woodBody.count += v; tcfg.tokenIds.wood = tid; break;
+            case 'taiyaki_regen': tcfg.doubleChance = Math.min(1, tcfg.doubleChance + v); tcfg.tokenIds.regen = tid; break;
+            case 'taiyaki_wood_body': tcfg.woodBody.count = Math.max(tcfg.woodBody.count, v); tcfg.tokenIds.wood = tid; break;
             case 'taiyaki_bottom': tcfg.bottomMult = Math.max(tcfg.bottomMult, v); tcfg.tokenIds.bottom = tid; break;
             default: break;
           }
         });
-        // たい焼きシリーズを1つでも持っていると、たい焼きドロップがときどき降ってくる
-        if (hasTaiyaki) tcfg.skyfallChance = 0.03;
+        // たい焼きシリーズを1つでも持っていると、パズルのあとにときどきたい焼き（頭・胴・しっぽ）が出てくる
+        if (hasTaiyaki) tcfg.setChance = TAIYAKI_SET_CHANCE;
         if (engineRef.current.setTaiyakiConfig) engineRef.current.setTaiyakiConfig(tcfg);
       }
 
@@ -4540,8 +4541,11 @@ export const useGameState = () => {
     if (token.action === "time_bank_release" && !((currentRunStats.timeBankMs || 0) > 0)) {
       return notify("「時の貯金箱」に時間が貯まっていません");
     }
-    if (token.action === "taiyaki_eat" && !(engine.countTaiyakiParts?.(token.params?.part || "head") > 0)) {
+    if (token.action === "taiyaki_eat" && !(engine.countTaiyakiParts?.(token.params?.part || "all") > 0)) {
       return notify("盤面に食べられるたい焼きがありません");
+    }
+    if (token.action === "taiyaki_spawn" && (engine.countTaiyakiParts?.() || 0) >= TAIYAKI_MAX_PARTS) {
+      return notify("盤面がたい焼きでいっぱいです");
     }
     if (token.action === "heart_to_energy" && !engine.state?.some(row => row.some(o => o && o.type === 'heart'))) {
       return notify("盤面にハートドロップがありません");
@@ -4880,11 +4884,11 @@ export const useGameState = () => {
       }
       case "taiyaki_eat": {
         // 頭からかじる派: 指定パーツを全部食べ、次ターンのコンボに加算
-        const part = token.params?.part || "head";
+        const part = token.params?.part || "all";
         const per = token.values?.[(token.level || 1) - 1] || 1;
         engine.eatTaiyakiParts(part).then((eaten) => {
           if (!eaten) { notify("盤面に食べられるたい焼きがありませんでした"); return; }
-          const comboBonus = eaten * per;
+          const comboBonus = Math.round(eaten * per);
           setActiveBuffs(prev => [
             ...prev,
             {
