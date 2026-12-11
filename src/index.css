@@ -3194,7 +3194,6 @@ button:disabled {
 .taiyaki-panel {
   border-style: solid;
   border-width: 58px 34px 44px;
-  border-image-source: var(--panel-img);
   border-image-slice: 185 105 135 fill;
   border-image-width: 58px 34px 44px;
   border-image-repeat: stretch;
@@ -3202,7 +3201,7 @@ button:disabled {
   filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6));
 }
 .taiyaki-panel-scroll {
-  max-height: calc(94vh - 110px);
+  max-height: calc(94dvh - 120px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }

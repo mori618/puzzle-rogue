@@ -1379,12 +1379,12 @@ const App = () => {
               };
               const chestListText = (list) => (list || []).map(k => `「${resultInfo[k]?.label || k}」`).join('');
               return (
-                <div className="fixed inset-0 z-[320] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
-                  <TaiyakiPanel className="w-full max-w-lg">
-                    <NorenTitle icon={<TaiyakiImg n={isDouble ? 3 : 24} className="w-9 h-9 shrink-0" />}>
+                <div className="fixed inset-0 z-[320] bg-black/80 backdrop-blur-sm flex items-center justify-center p-1">
+                  <TaiyakiPanel className="w-full max-w-xl min-h-[min(88dvh,52rem)] flex flex-col">
+                    <NorenTitle icon={<TaiyakiImg n={isDouble ? 3 : 24} className="w-11 h-11 shrink-0" />}>
                       {isDouble ? 'ダブルアップチャンス！' : gambleState.tokenName || 'ギャンブル'}
                     </NorenTitle>
-                    <div className="taiyaki-panel-scroll px-1">
+                    <div className="taiyaki-panel-scroll px-1 flex-1 flex flex-col justify-center">
                     <p className="text-xs text-slate-400 text-center mb-5">
                       {picked === null
                         ? `${chestListText(isDouble

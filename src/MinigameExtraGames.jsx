@@ -74,7 +74,7 @@ export const BigFishingGame = ({ state, onResolve }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative h-60 rounded-xl overflow-hidden border-2 border-amber-900/60 flex items-center justify-center pt-10" style={sceneBg('bg_fishing')}>
+      <div className="relative h-72 rounded-xl overflow-hidden border-2 border-amber-900/60 flex items-center justify-center pt-10" style={sceneBg('bg_fishing')}>
         {phase === 'idle' && <FishingIdle text="大物たい焼きを狙って竿を投げよう" />}
         {phase === 'waiting' && <FishingWaiting />}
         {phase === 'bite' && <FishingBite text="強い引き！" />}
@@ -210,7 +210,7 @@ export const DemonGame = ({ state, onResolve }) => {
       <p className="text-[11px] text-slate-400 text-center leading-relaxed">
         攻撃は1チャージ消費。チャージ中の相手に攻撃を当てるか、{DEMON_WIN_CHARGE}チャージ貯めたら勝ち
       </p>
-      <div className="grid grid-cols-2 gap-3 rounded-xl border-2 border-red-950/70 p-2 pt-8" style={sceneBg('bg_demon', { backgroundPosition: 'center 40%' })}>
+      <div className="grid grid-cols-2 gap-3 rounded-xl border-2 border-red-950/70 p-2 pt-12 pb-6" style={sceneBg('bg_demon', { backgroundPosition: 'center 40%' })}>
         <div className="rounded-xl p-2 text-center">
           <DemonFighter n={result ? (result.winner === 'player' ? 4 : result.winner === 'demon' ? 23 : 5) : 1} move={last?.player} label="あなた" tick={round} />
           <ChargeBar value={pc} color="bg-amber-300" />
@@ -531,7 +531,7 @@ export const HighLowGame = ({ state, onResolve, onEvent }) => {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-[11px] text-slate-400 text-center">自分の2枚の合計が、相手の合計より「ハイ」か「ロー」かを当てよう</p>
-      <div className="flex flex-col gap-2 rounded-xl p-3 border-2 border-amber-900/60" style={sceneBg('bg_table')}>
+      <div className="flex flex-col gap-4 rounded-xl px-3 py-6 border-2 border-amber-900/60" style={sceneBg('bg_table')}>
         <div className="flex items-center justify-between">
           <span className="text-xs text-white font-bold w-14 flex flex-col items-center [text-shadow:0_1px_2px_#000]"><TaiyakiImg n={24} className="w-9 h-9" style={{ transform: 'scaleX(-1)' }} />相手</span>
           <div className="flex gap-2" data-testid="highlow-dealer">
