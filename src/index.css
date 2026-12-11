@@ -3190,19 +3190,72 @@ button:disabled {
 }
 .animate-taiyaki-swim { animation: taiyaki-swim 3s linear infinite; }
 
-/* ===== 屋台看板の枠（ui_panel） ===== */
+/* ===== 屋台看板の枠（部品で組み立て。引き伸ばさない） ===== */
 .taiyaki-panel {
-  border-style: solid;
-  border-width: 58px 34px 44px;
-  border-image-source: var(--panel-img);
-  border-image-slice: 185 105 135 fill;
-  border-image-width: 58px 34px 44px;
-  border-image-repeat: stretch;
-  padding: 4px 2px 2px;
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6));
+  position: relative;
+  isolation: isolate;
+  padding: 100px 30px 50px;
 }
+.tp-frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* 白いふち（シール風）と影 */
+  filter:
+    drop-shadow(2.5px 0 0 #fff6e6) drop-shadow(-2.5px 0 0 #fff6e6)
+    drop-shadow(0 2.5px 0 #fff6e6) drop-shadow(0 -2.5px 0 #fff6e6)
+    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.6));
+}
+.tp-frame > * { position: absolute; }
+.tp-interior {
+  left: 22px; right: 22px; top: 88px; bottom: 34px;
+  background: #3d1813;
+  border-radius: 10px;
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+.tp-wood {
+  background-color: #f39a2e;
+  border: 3px solid #5e2a0c;
+}
+.tp-beam {
+  left: 0; right: 0; height: 28px;
+  border-radius: 12px;
+  background-image:
+    linear-gradient(180deg, rgba(255, 232, 160, 0.6) 0 24%, transparent 24% 76%, rgba(140, 55, 0, 0.28) 76%),
+    linear-gradient(90deg, #f39a2e 0 42%, transparent 42% 100%),
+    linear-gradient(180deg, transparent 0 46%, rgba(150, 62, 8, 0.45) 46% 58%, transparent 58%);
+  background-size: 100% 100%, 88px 100%, 100% 100%;
+}
+.tp-beam-top { top: 72px; }
+.tp-beam-bottom { bottom: 16px; }
+.tp-post {
+  top: 82px; bottom: 30px; width: 24px;
+  border-radius: 6px;
+  background-image:
+    linear-gradient(90deg, rgba(255, 232, 160, 0.55) 0 26%, transparent 26% 74%, rgba(140, 55, 0, 0.28) 74%),
+    linear-gradient(180deg, transparent 0 calc(100% - 4px), #5e2a0c calc(100% - 4px));
+  background-size: 100% 100%, 100% 130px;
+}
+.tp-post-l { left: 9px; }
+.tp-post-r { right: 9px; }
+.tp-leg {
+  bottom: 0; width: 26px; height: 24px;
+  border-radius: 0 0 6px 6px;
+}
+.tp-leg-l { left: 26px; }
+.tp-leg-r { right: 26px; }
+.tp-crest {
+  top: 0; left: 50%;
+  width: min(320px, 80%);
+  height: auto;
+  transform: translateX(-50%);
+}
+.tp-flower { width: 42px; height: 42px; bottom: 8px; }
+.tp-flower-l { left: -4px; }
+.tp-flower-r { right: -4px; }
 .taiyaki-panel-scroll {
-  max-height: calc(94vh - 110px);
+  max-height: calc(94dvh - 152px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }

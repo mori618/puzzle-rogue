@@ -92,7 +92,7 @@ const JankenGame = ({ state, onResolve }) => {
         <div className="text-xs text-slate-400">連勝数</div>
         <div className="text-4xl font-black text-amber-300" data-testid="janken-streak">{streak}</div>
       </div>
-      <div className="flex items-end justify-center gap-4 h-48 pb-3 rounded-xl border-2 border-amber-900/60 overflow-hidden" style={sceneBg('bg_janken', { backgroundPosition: 'center 70%' })}>
+      <div className="flex items-end justify-center gap-4 h-64 pb-3 rounded-xl border-2 border-amber-900/60 overflow-hidden" style={sceneBg('bg_janken', { backgroundPosition: 'center 70%' })}>
         <JankenTaiyaki
           n={!last ? 1 : last.outcome === 1 ? TAIYAKI_FX.great : last.outcome === -1 ? 15 : TAIYAKI_FX.surprise}
           hand={last?.player}
@@ -171,7 +171,7 @@ const FishingGame = ({ state, onResolve }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative h-56 rounded-xl overflow-hidden border-2 border-amber-900/60 flex items-center justify-center pt-10" style={sceneBg('bg_fishing')}>
+      <div className="relative h-72 rounded-xl overflow-hidden border-2 border-amber-900/60 flex items-center justify-center pt-10" style={sceneBg('bg_fishing')}>
         {phase === 'idle' && <FishingIdle text="たい焼きを釣ろう" />}
         {phase === 'waiting' && <FishingWaiting />}
         {phase === 'bite' && <FishingBite text="ヒット！" />}
@@ -250,7 +250,7 @@ const TargetGame = ({ state, onResolve }) => {
   return (
     <div className="flex flex-col gap-4">
       <div
-        className="relative mx-auto w-72 h-72 max-w-full rounded-xl border-2 border-amber-900/60 overflow-hidden select-none"
+        className="relative mx-auto w-80 aspect-square max-w-full rounded-xl border-2 border-amber-900/60 overflow-hidden select-none"
         onPointerDown={fire}
         style={sceneBg('bg_table', { touchAction: 'manipulation' })}
       >
@@ -427,7 +427,7 @@ const DiceGame = ({ state, onResolve }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col items-center py-5 rounded-xl border-2 border-amber-900/60" style={sceneBg('bg_table')}>
+      <div className="flex flex-col items-center py-12 rounded-xl border-2 border-amber-900/60" style={sceneBg('bg_table')}>
         <div data-testid="dice-face" data-face={face || ''}>
           <DieFace face={face} rolling={rolling} size={104} />
         </div>
@@ -482,16 +482,16 @@ const MinigameModal = ({ state, onResolve, onEvent, onClose }) => {
   const Game = GAMES[state.type];
   if (!Game) return null;
   return (
-    <div className="fixed inset-0 z-[320] bg-black/80 backdrop-blur-sm flex items-center justify-center p-2">
-      <TaiyakiPanel className="w-full max-w-lg" testId={`minigame-${state.type}`}>
+    <div className="fixed inset-0 z-[320] bg-black/80 backdrop-blur-sm flex items-center justify-center p-1">
+      <TaiyakiPanel className="w-full max-w-xl min-h-[min(88dvh,52rem)] flex flex-col" testId={`minigame-${state.type}`}>
         <NorenTitle
           icon={TAIYAKI_ICON_BY_TOKEN_ID[`minigame_${state.type}`] ? (
-            <TaiyakiImg n={TAIYAKI_ICON_BY_TOKEN_ID[`minigame_${state.type}`]} className="w-9 h-9 shrink-0" />
+            <TaiyakiImg n={TAIYAKI_ICON_BY_TOKEN_ID[`minigame_${state.type}`]} className="w-11 h-11 shrink-0" />
           ) : null}
         >
           {state.tokenName || TITLES[state.type]}
         </NorenTitle>
-        <div className="taiyaki-panel-scroll px-1">
+        <div className="taiyaki-panel-scroll px-1 flex-1 flex flex-col justify-center">
           <Game state={state} onResolve={onResolve} onEvent={onEvent} />
           {state.resolved && (
             <button data-testid="minigame-close" onClick={onClose} className="w-full mt-4 bg-gradient-to-b from-amber-500 to-orange-600 border-2 border-amber-200/70 text-white py-3 rounded-xl font-bold active:scale-95 shadow-lg">
