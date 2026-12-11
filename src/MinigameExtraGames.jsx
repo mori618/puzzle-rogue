@@ -664,8 +664,10 @@ export const RunningGame = ({ state, onResolve }) => {
         className="relative w-full rounded-xl overflow-hidden border-2 border-amber-900/60 select-none"
         style={{
           height: RUN_VIEW_H, touchAction: 'manipulation',
-          backgroundImage: `url(${taiyakiUi('bg_running')})`, backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x',
-          backgroundPositionX: `${-Math.round(view.distancePx || 0)}px`,
+          // 背景を少し暗くして、障害物と走るたい焼きを目立たせる
+          backgroundImage: `linear-gradient(rgba(18, 8, 32, 0.5), rgba(18, 8, 32, 0.5)), url(${taiyakiUi('bg_running')})`,
+          backgroundSize: '100% 100%, auto 100%', backgroundRepeat: 'no-repeat, repeat-x',
+          backgroundPositionX: `0px, ${-Math.round(view.distancePx || 0)}px`,
         }}
       >
         {view.obstacles.map((o, i) => (
@@ -675,7 +677,11 @@ export const RunningGame = ({ state, onResolve }) => {
             alt=""
             draggable={false}
             className="absolute pointer-events-none"
-            style={{ left: o.x - 5, bottom: RUN_GROUND - 2, width: RUNNER.obstacleW + 10, height: o.h + 10, objectFit: 'cover', objectPosition: 'top' }}
+            style={{
+              left: o.x - 5, bottom: RUN_GROUND - 2, width: RUNNER.obstacleW + 10, height: o.h + 10, objectFit: 'cover', objectPosition: 'top',
+              // 白いふちと赤い光で、背景の屋台と見分けやすくする
+              filter: 'drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 0 6px rgba(255, 70, 50, 0.95))',
+            }}
           />
         ))}
         <TaiyakiImg
