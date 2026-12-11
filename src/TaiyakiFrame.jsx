@@ -4,7 +4,6 @@ import { taiyakiUi } from './constants/taiyaki.js';
 
 // 枠は1枚絵を引き伸ばさず、部品で組み立てる。
 // 木の柱と横木はコードで描くので、画面の大きさが変わっても形が崩れない。
-// たい焼きと花の飾り（ui_panel から切り出した絵）は元の縦横比のまま置く。
 export const TaiyakiPanel = ({ children, className = '', testId }) => (
   <div className={`taiyaki-panel ${className}`} data-testid={testId}>
     <div className="tp-frame" aria-hidden="true">
@@ -13,11 +12,8 @@ export const TaiyakiPanel = ({ children, className = '', testId }) => (
       <div className="tp-wood tp-post tp-post-r" />
       <div className="tp-wood tp-leg tp-leg-l" />
       <div className="tp-wood tp-leg tp-leg-r" />
-      <img className="tp-crest" src={taiyakiUi('ui_panel_crest')} alt="" draggable={false} />
       <div className="tp-wood tp-beam tp-beam-top" />
       <div className="tp-wood tp-beam tp-beam-bottom" />
-      <img className="tp-flower tp-flower-l" src={taiyakiUi('ui_panel_flower')} alt="" draggable={false} />
-      <img className="tp-flower tp-flower-r" src={taiyakiUi('ui_panel_flower')} alt="" draggable={false} />
     </div>
     {children}
   </div>
