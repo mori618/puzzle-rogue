@@ -1,7 +1,7 @@
 import { MAX_COMBO, MAX_TARGET } from '../constants/gameConstants.js';
 import { ALL_TOKEN_BASES } from '../constants/tokens.js';
 import { formatJapaneseNumber } from '../utils/numberUtils.js';
-import { taiyakiImg, taiyakiUi as taiyakiUiImg, TAIYAKI_PART_IMAGE } from '../constants/taiyaki.js';
+import { taiyakiImg, taiyakiUi as taiyakiUiImg, TAIYAKI_PART_IMAGE, TAIYAKI_MAX_PARTS } from '../constants/taiyaki.js';
 
 // 1ターンの消去回数（リピートの再消去を含む）がこれを超えたら、自動で早送りにする
 const AUTO_FAST_FORWARD_CLEARS = 20;
@@ -533,10 +533,6 @@ class PuzzleEngine {
         isTaiyaki = true;
         taiyakiPart = savedData.taiyakiPart || "body";
       } else if (type === "taiyaki") {
-        isTaiyaki = true;
-        taiyakiPart = this._randomTaiyakiPart();
-      } else if (isNew && !savedData && !this.noSpecialEffects && this.taiyakiConfig?.skyfallChance > 0
-        && Math.random() < this.taiyakiConfig.skyfallChance) {
         isTaiyaki = true;
         taiyakiPart = this._randomTaiyakiPart();
       }
@@ -2675,21 +2671,21 @@ class PuzzleEngine {
     return n;
   }
 
-  /** 盤面のたい焼きパーツの数（part 省略で全部） */
+  /** 盤面のたい焼きパーツの数（part 省略か "all" で全部） */
   countTaiyakiParts(part = null) {
     let n = 0;
     this.state.forEach(row => row.forEach(o => {
-      if (o && o.isTaiyaki && (!part || o.taiyakiPart === part)) n++;
+      if (o && o.isTaiyaki && (!part || part === "all" || o.taiyakiPart === part)) n++;
     }));
     return n;
   }
 
-  /** 指定パーツを全部食べる（消して落下補充）。食べた数を返す */
-  async eatTaiyakiParts(part) {
+  /** 指定パーツを全部食べる（消して落下補充）。part が "all" か省略ならすべてのパーツ。食べた数を返す */
+  async eatTaiyakiParts(part = "all") {
     if (this.processing) return 0;
     const targets = [];
     this.state.forEach(row => row.forEach(o => {
-      if (o && o.isTaiyaki && o.taiyakiPart === part) targets.push(o);
+      if (o && o.isTaiyaki && (!part || part === "all" || o.taiyakiPart === part)) targets.push(o);
     }));
     if (targets.length === 0) return 0;
     this.processing = true;
@@ -2789,12 +2785,18 @@ class PuzzleEngine {
     if (this._isDestroyed) return bakes.length;
 
     for (const b of bakes) {
-      let bonus = 3 + b.bodies * 2;
+      let bonus = 3 + b.bodies * 2 + (cfg.bakeBonus || 0);
       const labels = [];
       if (b.bottom && cfg.bottomMult > 1) {
         bonus = Math.round(bonus * cfg.bottomMult);
         labels.push("鉄板焼き");
         if (cfg.tokenIds?.bottom && this.onPassiveTrigger) this.onPassiveTrigger(cfg.tokenIds.bottom);
+      }
+      // 半分こ: 確率でもう一度焼き上がり扱い（焼き上がりのコンボがもう1回分）
+      if (cfg.doubleChance > 0 && Math.random() < cfg.doubleChance) {
+        bonus *= 2;
+        labels.push("おかわり");
+        if (cfg.tokenIds?.regen && this.onPassiveTrigger) this.onPassiveTrigger(cfg.tokenIds.regen);
       }
 
       // 消す
@@ -2821,7 +2823,7 @@ class PuzzleEngine {
           const sides = b.vertical ? [[o.r, o.c - 1], [o.r, o.c + 1]] : [[o.r - 1, o.c], [o.r + 1, o.c]];
           sides.forEach(([rr, cc]) => {
             const n = rr >= 0 && rr < this.rows && cc >= 0 && cc < this.cols ? this.state[rr][cc] : null;
-            if (n && !n.isEnhanced && !n.isTaiyaki && !n.isRainbow && !n.isMoveDrop) {
+            if (n && !n.isEnhanced && !n.isTaiyaki && !n.isRainbow && !n.isMoveDrop && Math.random() < cfg.enhanceNeighbors) {
               n.isEnhanced = true;
               this.addPlusMark(n.el);
             }
@@ -2852,11 +2854,6 @@ class PuzzleEngine {
         });
         if (cfg.tokenIds?.anko && this.onPassiveTrigger) this.onPassiveTrigger(cfg.tokenIds.anko);
       }
-      // 半分こ: 確率で頭としっぽがまた出てくる（落下後に配置）
-      if (cfg.regenChance > 0 && Math.random() < cfg.regenChance) {
-        this._taiyakiRegenPending = (this._taiyakiRegenPending || 0) + 1;
-        if (cfg.tokenIds?.regen && this.onPassiveTrigger) this.onPassiveTrigger(cfg.tokenIds.regen);
-      }
     }
     return bakes.length;
   }
@@ -2864,7 +2861,7 @@ class PuzzleEngine {
   /** ターン終了時のたい焼き効果 */
   async _taiyakiTurnEnd(detailedShapes = []) {
     const cfg = this.taiyakiConfig || {};
-    if (this.noSpecialEffects) { this._taiyakiRegenPending = 0; return; }
+    if (this.noSpecialEffects) return;
 
     // 売れ残り（しょんぼり）: 盤面に残っているパーツ1つにつきコンボ加算
     if (cfg.leftoverCombo > 0 && !this.pureMode) {
@@ -2874,24 +2871,27 @@ class PuzzleEngine {
       }
     }
 
-    const newParts = [];
-    // 半分こ: 頭としっぽ
-    for (let i = 0; i < (this._taiyakiRegenPending || 0); i++) newParts.push("head", "tail");
-    this._taiyakiRegenPending = 0;
-    // よだれ抹茶: 風を5個以上まとめて消すと胴
+    // 盤面のパーツが上限以上なら、新しくは出さない
+    if (this.countTaiyakiParts() >= TAIYAKI_MAX_PARTS) return;
+
+    // 出てくるセット数: よだれ抹茶（風を5個以上まとめて消した）は確定、それ以外は共通の確率で1セット
+    let sets = 0;
     if (cfg.woodBody?.count > 0) {
-      const hits = (detailedShapes || []).filter(d => d.color === "wood" && d.length >= (cfg.woodBody.need || 5)).length;
-      if (hits > 0) {
-        for (let i = 0; i < hits * cfg.woodBody.count; i++) newParts.push("body");
+      const hit = (detailedShapes || []).some(d => d.color === "wood" && d.length >= (cfg.woodBody.need || 5));
+      if (hit) {
+        sets = cfg.woodBody.count;
         if (cfg.tokenIds?.wood && this.onPassiveTrigger) this.onPassiveTrigger(cfg.tokenIds.wood);
       }
     }
-    if (newParts.length > 0) {
-      const wasProcessing = this.processing;
-      this.processing = false;
-      this.spawnTaiyakiParts(newParts);
-      this.processing = wasProcessing;
-    }
+    if (sets === 0 && cfg.setChance > 0 && Math.random() < cfg.setChance) sets = 1;
+    if (sets === 0) return;
+
+    const newParts = [];
+    for (let i = 0; i < sets; i++) newParts.push("head", "body", "tail");
+    const wasProcessing = this.processing;
+    this.processing = false;
+    this.spawnTaiyakiParts(newParts);
+    this.processing = wasProcessing;
   }
 
   findCombos() {

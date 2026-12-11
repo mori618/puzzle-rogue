@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { PuzzleEngine } from './engine/PuzzleEngine.js';
 import { ALL_TOKEN_BASES } from './constants/tokens.js';
-import { getTokenIconImage, TAIYAKI_ICON_BY_TOKEN_ID } from './constants/taiyaki.js';
+import { getTokenIconImage, TAIYAKI_ICON_BY_TOKEN_ID, TAIYAKI_MAX_PARTS } from './constants/taiyaki.js';
 import { isPlayToken } from './utils/tokenUtils.js';
 
 class MockAudioContext {
@@ -121,6 +121,58 @@ describe('たい焼きドロップ', () => {
     await vi.advanceTimersByTimeAsync(3000);
     expect(await p).toBe(2);
     expect(engine.countTaiyakiParts('head')).toBe(0);
+  });
+
+  it('かじる派: "all" で頭・胴・しっぽをすべて食べる', async () => {
+    setupBoard([]);
+    engine.spawnTaiyakiParts(['head', 'body', 'body', 'tail']);
+    const p = engine.eatTaiyakiParts('all');
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(await p).toBe(4);
+    expect(engine.countTaiyakiParts()).toBe(0);
+  });
+
+  it('共通: パズルのあとに確率で頭・胴・しっぽ1セットが出てくる', async () => {
+    engine.setTaiyakiConfig({ setChance: 1 });
+    setupBoard([]);
+    await runTurn();
+    expect(engine.countTaiyakiParts('head')).toBe(1);
+    expect(engine.countTaiyakiParts('body')).toBe(1);
+    expect(engine.countTaiyakiParts('tail')).toBe(1);
+  });
+
+  it('共通: 盤面にパーツが上限以上あると新しく出てこない', async () => {
+    engine.setTaiyakiConfig({ setChance: 1 });
+    const parts = [];
+    for (let i = 0; i < TAIYAKI_MAX_PARTS; i++) parts.push([Math.floor(i / 6), i % 6, 'body']);
+    setupBoard(parts);
+    await runTurn();
+    expect(engine.countTaiyakiParts()).toBe(TAIYAKI_MAX_PARTS);
+  });
+
+  it('よだれ抹茶: 風を5個以上消すと確定でセットが出る', async () => {
+    engine.setTaiyakiConfig({ setChance: 0, woodBody: { need: 5, count: 2 } });
+    setupBoard([]);
+    await engine._taiyakiTurnEnd([{ color: 'wood', length: 5 }]);
+    expect(engine.countTaiyakiParts()).toBe(6);
+  });
+
+  it('半分こ: おかわりで焼き上がりのコンボが2倍 / 振り向きLv3: +2', async () => {
+    engine.setTaiyakiConfig({ doubleChance: 1, bakeBonus: 2 });
+    setupBoard([[2, 0, 'head'], [2, 1, 'body'], [2, 2, 'tail']]);
+    const call = await runTurn();
+    expect(call[10].taiyaki.bakes).toBe(1);
+    expect(call[0]).toBeGreaterThanOrEqual(14); // (3+2+2)×2
+  });
+
+  it('キラキラ: 確率0なら強化されない', async () => {
+    engine.setTaiyakiConfig({ enhanceNeighbors: 0.0001 });
+    const rnd = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    setupBoard([[2, 0, 'head'], [2, 1, 'body'], [2, 2, 'tail']]);
+    await runTurn();
+    rnd.mockRestore();
+    const enhanced = engine.state.flat().filter(o => o && o.isEnhanced).length;
+    expect(enhanced).toBe(0);
   });
 });
 
