@@ -3,28 +3,78 @@ import React from 'react';
 import TaiyakiImg from './TaiyakiImg.jsx';
 import { TAIYAKI_FX, taiyakiUi, sceneBg } from './constants/taiyaki.js';
 
-// 釣りの水中演出（大物釣りでも使う）
+// 釣りの演出（大物釣りでも使う）。釣り竿とウキを、背景の絵と同じ座標（1024x683、cover）で描く。
+// 竿の絵とウキの絵は釣りゲーム（fishing）の素材。
+const ROD_LEN = 570;      // 竿の長さ（背景の絵の座標）
+const ROD_W = 70;
+const ROD_BUTT = [-30, 260];
+const rodTip = (deg) => {
+  const r = (deg * Math.PI) / 180;
+  return [ROD_BUTT[0] + ROD_LEN * Math.sin(r), ROD_BUTT[1] - ROD_LEN * Math.cos(r)];
+};
+const BOBBER_W = 46;
+const BOBBER_H = 61;
+const WATER_Y = 188;      // 水面の高さ
+
+const FishingRig = ({ phase }) => {
+  const deg = phase === 'idle' ? 66 : 70;
+  const [tx, ty] = rodTip(deg);
+  // ウキの位置: 構えているときは竿先からぶら下がる。投げたあとは水面に浮かぶ（引いたら沈む）
+  const bx = phase === 'idle' ? tx : 600;
+  const by = phase === 'idle' ? ty + 70 : phase === 'bite' ? WATER_Y + 4 : WATER_Y - BOBBER_H * 0.55;
+  return (
+    <svg
+      className="absolute inset-0 w-full h-full pointer-events-none"
+      viewBox="0 0 1024 683"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      data-testid="fishing-rig"
+    >
+      {phase !== 'idle' && (
+        <g className={phase === 'bite' ? 'fishing-ripple-fast' : 'fishing-ripple'}>
+          <ellipse cx={bx} cy={WATER_Y + 6} rx="40" ry="9" fill="none" stroke="#e6fffb" strokeWidth="4" />
+        </g>
+      )}
+      <g className={phase === 'bite' ? 'fishing-rig-bite' : ''} style={{ transformOrigin: `${ROD_BUTT[0]}px ${ROD_BUTT[1]}px` }}>
+        <line x1={tx} y1={ty} x2={bx} y2={by + 4} stroke="#f8fafc" strokeWidth="3" strokeOpacity="0.85" />
+        <image
+          href={taiyakiUi('fishing_rod')}
+          x={ROD_BUTT[0] - ROD_W / 2}
+          y={ROD_BUTT[1] - ROD_LEN}
+          width={ROD_W}
+          height={ROD_LEN}
+          transform={`rotate(${deg} ${ROD_BUTT[0]} ${ROD_BUTT[1]})`}
+        />
+        <g className={phase === 'bite' ? 'fishing-bobber-bite' : 'fishing-bobber'} style={{ transformOrigin: `${bx}px ${by + BOBBER_H / 2}px` }}>
+          <image href={taiyakiUi('fishing_bobber')} x={bx - BOBBER_W / 2} y={by} width={BOBBER_W} height={BOBBER_H} />
+        </g>
+      </g>
+      {phase === 'bite' && (
+        <g className="fishing-splash">
+          <ellipse cx={bx} cy={WATER_Y + 8} rx="56" ry="12" fill="#e6fffb" fillOpacity="0.55" />
+        </g>
+      )}
+    </svg>
+  );
+};
+
 export const FishingIdle = ({ text }) => (
-  <div className="flex flex-col items-center gap-2">
-    <div className="flex gap-6 opacity-40">
-      <TaiyakiImg n={2} className="w-10 h-10 animate-taiyaki-swim" />
-      <TaiyakiImg n={30} className="w-8 h-8 animate-taiyaki-swim" style={{ animationDelay: '-1.2s' }} />
-      <TaiyakiImg n={8} className="w-9 h-9 animate-taiyaki-swim" style={{ animationDelay: '-2s' }} />
-    </div>
-    <span className="text-white text-sm font-bold px-3 py-1 rounded-full bg-black/45">{text}</span>
-  </div>
+  <>
+    <FishingRig phase="idle" />
+    <span className="relative text-white text-sm font-bold px-3 py-1 rounded-full bg-black/45">{text}</span>
+  </>
 );
 export const FishingWaiting = () => (
-  <div className="flex flex-col items-center">
-    <TaiyakiImg n={13} className="w-20 h-20 animate-taiyaki-float" />
-    <span className="text-xs text-white mt-2 px-2 rounded bg-black/40">待っています…</span>
-  </div>
+  <>
+    <FishingRig phase="waiting" />
+    <span className="relative text-xs text-white mt-16 px-2 rounded bg-black/40">待っています…</span>
+  </>
 );
 export const FishingBite = ({ text }) => (
-  <div className="flex flex-col items-center">
-    <TaiyakiImg n={3} className="w-24 h-24 animate-taiyaki-shake" />
-    <span className="text-lg font-black text-amber-200 animate-pulse px-3 rounded bg-black/45">{text}</span>
-  </div>
+  <>
+    <FishingRig phase="bite" />
+    <span className="relative text-lg font-black text-amber-200 animate-pulse mt-16 px-3 rounded bg-black/45">{text}</span>
+  </>
 );
 
 
