@@ -1,16 +1,24 @@
-// 屋台看板風の枠（ui_panel を border-image で伸縮）と、のれんの見出し
+// 屋台看板風の枠と、のれんの見出し
 import React from 'react';
 import { taiyakiUi } from './constants/taiyaki.js';
 
-// ui_panel.webp（593x900）の切り位置: 上185 / 左右105 / 下135
+// 枠は1枚絵を引き伸ばさず、部品で組み立てる。
+// 木の柱と横木はコードで描くので、画面の大きさが変わっても形が崩れない。
+// たい焼きと花の飾り（ui_panel から切り出した絵）は元の縦横比のまま置く。
 export const TaiyakiPanel = ({ children, className = '', testId }) => (
-  <div
-    className={`taiyaki-panel ${className}`}
-    // url() はインラインで直接指定する（CSS変数に入れると CSSファイル基準で解決され、
-    // assets/ 配下を探して画像が読めず、枠が白い太線になっていた）
-    style={{ borderImageSource: `url(${taiyakiUi('ui_panel')})` }}
-    data-testid={testId}
-  >
+  <div className={`taiyaki-panel ${className}`} data-testid={testId}>
+    <div className="tp-frame" aria-hidden="true">
+      <div className="tp-interior" />
+      <div className="tp-wood tp-post tp-post-l" />
+      <div className="tp-wood tp-post tp-post-r" />
+      <div className="tp-wood tp-leg tp-leg-l" />
+      <div className="tp-wood tp-leg tp-leg-r" />
+      <img className="tp-crest" src={taiyakiUi('ui_panel_crest')} alt="" draggable={false} />
+      <div className="tp-wood tp-beam tp-beam-top" />
+      <div className="tp-wood tp-beam tp-beam-bottom" />
+      <img className="tp-flower tp-flower-l" src={taiyakiUi('ui_panel_flower')} alt="" draggable={false} />
+      <img className="tp-flower tp-flower-r" src={taiyakiUi('ui_panel_flower')} alt="" draggable={false} />
+    </div>
     {children}
   </div>
 );
