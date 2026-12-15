@@ -44,11 +44,12 @@
 .art-board-tray[data-grid="6x5"]::before {
   content: "";
   position: absolute;
-  /* 絵の中のマス目（横4.3%〜95.7%、縦10%〜97.5%）がドロップの位置に重なるように広げる */
-  top: -11.4%;
-  bottom: -2.9%;
-  left: -4.7%;
-  right: -4.7%;
+  /* 絵の中のマス目（横4.3%〜95.7%、縦10%〜97.5%）がドロップに重なるように広げる。
+     ドロップの間はいつも8pxなので、画面幅が変わってもずれないよう、マス1つ＝ドロップ＋8pxで計算する */
+  width: calc((100% + 8px) / 0.914);
+  height: calc((100% + 8px) / 0.875);
+  left: calc(-4px - (100% + 8px) * 0.04705);
+  top: calc(-4px - (100% + 8px) * 0.11429);
   background: url('./assets/art/board_tray.webp') center / 100% 100% no-repeat;
   pointer-events: none;
   z-index: 0;
@@ -117,6 +118,14 @@
   box-shadow: none;
 }
 :is(.token-card-skill, .token-card-passive)[data-rarity]::before { display: none; }
+/* 枠の外に出ないよう、属性の色の帯は枠の左の短い印にする */
+:is(.token-card-skill, .token-card-passive)[data-rarity] > .absolute > .absolute.left-0:first-child {
+  top: 30%;
+  bottom: 30%;
+  left: 4%;
+  width: 4px;
+  border-radius: 2px;
+}
 :is(.token-card-skill, .token-card-passive)[data-rarity="1"] { background-image: url('./assets/art/token_frame_1.webp'); }
 :is(.token-card-skill, .token-card-passive)[data-rarity="2"] { background-image: url('./assets/art/token_frame_2.webp'); }
 :is(.token-card-skill, .token-card-passive)[data-rarity="3"] { background-image: url('./assets/art/token_frame_3.webp'); }
@@ -147,6 +156,9 @@
   background: url('./assets/art/shop_card.webp') center / 100% 100% no-repeat !important;
   border-color: transparent !important;
 }
+/* 元の角の飾り（紫のかぎ）は板の絵と重なるので出さない */
+.art-shop-card::before,
+.art-shop-card::after { display: none; }
 
 /* ---- 3-23 二つ名のメダル ---- */
 .hud-title-chip > span:first-child {
