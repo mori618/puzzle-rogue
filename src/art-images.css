@@ -1,0 +1,210 @@
+/*
+ * 生成した絵の差し替え（試し入れ）
+ * 番号は image-prompts の項目番号（3-01〜3-31）。
+ * ブロックをまるごと消すと、その場所は元のCSSの見た目に戻ります。
+ * 絵は src/assets/art/ にあります。
+ */
+
+/* ---- 3-01 的当ての的 ---- */
+.art-target [data-ring="1"] {
+  background: url('./assets/art/target.webp') center / contain no-repeat;
+}
+.art-target [data-ring="0.65"],
+.art-target [data-ring="0.35"],
+.art-target [data-ring="0.12"] {
+  background: transparent;
+}
+
+/* ---- 3-02 ハイアンドローのカードの表 ---- */
+.art-hl-card.is-open {
+  background: url('./assets/art/card_face.webp') center / 100% 100% no-repeat;
+  border-color: transparent;
+  color: #3a1f0c;
+}
+.art-hl-card.is-open.is-hl {
+  box-shadow: 0 0 0 2px #fbbf24;
+}
+
+/* ---- 3-03 じゃんけんの吹き出し ---- */
+.art-janken-bubble {
+  background: url('./assets/art/janken_bubble.webp') center / contain no-repeat !important;
+  color: #3a1f0c !important;
+  box-shadow: none !important;
+  height: 3.5rem;
+  width: 3.75rem;
+  padding-bottom: 6px;
+}
+
+/* ---- 3-04 バトル画面の背景 ---- */
+.art-battle {
+  background: #0f0a1e url('./assets/art/battle_bg.webp') center top / cover no-repeat;
+}
+
+/* ---- 3-05 盤面の下敷き（6×5のときだけ） ---- */
+.art-board-tray[data-grid="6x5"]::before {
+  content: "";
+  position: absolute;
+  inset: -3.5%;
+  background: url('./assets/art/board_tray.webp') center / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---- 3-06〜3-11 ドロップ ---- */
+.orb .orb-inner.orb-fire,
+.orb .orb-inner.orb-water,
+.orb .orb-inner.orb-wood,
+.orb .orb-inner.orb-light,
+.orb .orb-inner.orb-heart,
+.orb .orb-inner.orb-dark,
+.orb .orb-inner.orb-rainbow,
+.orb .orb-inner.orb-move {
+  background-color: transparent;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  border-radius: 0;
+}
+.orb .orb-inner.orb-fire { background-image: url('./assets/art/drop_fire.webp'); }
+.orb .orb-inner.orb-water { background-image: url('./assets/art/drop_water.webp'); }
+.orb .orb-inner.orb-wood { background-image: url('./assets/art/drop_wind.webp'); }
+.orb .orb-inner.orb-light { background-image: url('./assets/art/drop_thunder.webp'); }
+.orb .orb-inner.orb-heart { background-image: url('./assets/art/drop_heart.webp'); }
+.orb .orb-inner.orb-dark { background-image: url('./assets/art/drop_moon.webp'); }
+/* 絵の中に印があるので、上に重なる白いアイコンは隠す */
+.orb .orb-inner:is(.orb-fire, .orb-water, .orb-wood, .orb-light, .orb-heart, .orb-dark) > span.material-icons-round.text-3xl {
+  visibility: hidden;
+}
+
+/* ---- 3-12 特殊ドロップ：虹 ---- */
+.orb .orb-inner.orb-rainbow { background-image: url('./assets/art/drop_rainbow.webp'); }
+
+/* ---- 3-13 スターの印（ドロップの右下） ---- */
+.orb .orb-inner span.star-mark.material-icons-round {
+  width: 22px;
+  height: 22px;
+  font-size: 0 !important;
+  color: transparent !important;
+  background: url('./assets/art/drop_star.webp') center / contain no-repeat;
+}
+
+/* ---- 3-14 特殊ドロップ：ムーブ ---- */
+.orb .orb-inner.orb-move { background-image: url('./assets/art/drop_move.webp'); }
+.orb .orb-inner.orb-move .move-count-text {
+  text-shadow: 0 0 3px #1e1b4b, 0 0 3px #1e1b4b;
+}
+
+/* ---- 3-15 目標ゲージの板 ---- */
+.hud-goal-card {
+  background: url('./assets/art/goal_gauge.webp') center / 100% 100% no-repeat;
+  border-color: transparent;
+}
+
+/* ---- 3-16〜3-19 トークンの枠（レア度ごと） ---- */
+/* 盤面の上の丸い枠：外側のチャージの輪はそのまま、内側に枠の絵を敷く */
+.tk-cir.tk-on[data-rarity="1"]::before { background: url('./assets/art/token_frame_1.webp') center / 92% no-repeat, var(--in, #1a1230); }
+.tk-cir.tk-on[data-rarity="2"]::before { background: url('./assets/art/token_frame_2.webp') center / 92% no-repeat, var(--in, #1a1230); }
+.tk-cir.tk-on[data-rarity="3"]::before { background: url('./assets/art/token_frame_3.webp') center / 92% no-repeat, var(--in, #1a1230); }
+.tk-cir.tk-on[data-rarity="4"]::before { background: url('./assets/art/token_frame_4.webp') center / 92% no-repeat, var(--in, #1a1230); }
+/* ショップのトークンのアイコンの後ろ */
+:is(.token-card-skill, .token-card-passive)[data-rarity] {
+  clip-path: none;
+  background: transparent center / contain no-repeat;
+  box-shadow: none;
+}
+:is(.token-card-skill, .token-card-passive)[data-rarity]::before { display: none; }
+:is(.token-card-skill, .token-card-passive)[data-rarity="1"] { background-image: url('./assets/art/token_frame_1.webp'); }
+:is(.token-card-skill, .token-card-passive)[data-rarity="2"] { background-image: url('./assets/art/token_frame_2.webp'); }
+:is(.token-card-skill, .token-card-passive)[data-rarity="3"] { background-image: url('./assets/art/token_frame_3.webp'); }
+:is(.token-card-skill, .token-card-passive)[data-rarity="4"] { background-image: url('./assets/art/token_frame_4.webp'); }
+
+/* ---- 3-20 空きスロット ---- */
+.tk-cir.tk-empty {
+  background: url('./assets/art/empty_slot.webp') center / contain no-repeat;
+}
+.tk-cir.tk-empty::before { display: none; }
+
+/* ---- 3-21 スターの印（所持スター・値段） ---- */
+.hud-star .material-icons-round,
+.art-star.material-icons-round {
+  width: 1.15em;
+  height: 1.15em;
+  color: transparent !important;
+  overflow: hidden;
+  background: url('./assets/art/star_coin.webp') center / contain no-repeat;
+}
+.hud-star .material-icons-round { font-size: 18px; width: 20px; height: 20px; }
+
+/* ---- 3-22 ショップのカードの板 ---- */
+.art-shop-card {
+  background: url('./assets/art/shop_card.webp') center / 100% 100% no-repeat !important;
+  border-color: transparent !important;
+}
+
+/* ---- 3-23 二つ名のメダル ---- */
+.hud-title-chip > span:first-child {
+  width: 16px;
+  height: 16px;
+  color: transparent !important;
+  overflow: hidden;
+  background: url('./assets/art/title_medal.webp') center / contain no-repeat;
+}
+
+/* ---- 3-24 メインボタンの板（金） ---- */
+.btn-game-primary {
+  background: none;
+  border-style: solid;
+  border-color: transparent;
+  border-image: url('./assets/art/button_gold.webp') 78 80 fill / 50% 24px stretch;
+}
+
+/* ---- 3-25 サブボタンの板（灰として作ったもの。紺色で出ています） ---- */
+.btn-game-secondary {
+  background: none;
+  border-style: solid;
+  border-color: transparent;
+  border-image: url('./assets/art/button_sub.webp') 78 80 fill / 50% 24px stretch;
+}
+
+/* ---- 3-26〜3-28 デッキの紋章 ---- */
+.deck-card[data-deck] .deck-emblem-core {
+  background: transparent center / contain no-repeat;
+  box-shadow: none;
+  transform: none;
+  width: 60px;
+  height: 60px;
+  filter: drop-shadow(0 0 10px var(--glow));
+}
+.deck-card[data-deck] .deck-emblem-core .material-icons-round { visibility: hidden; }
+.deck-card[data-deck="safety"] .deck-emblem-core { background-image: url('./assets/art/deck_safety.webp'); }
+.deck-card[data-deck="solid"] .deck-emblem-core { background-image: url('./assets/art/deck_solid.webp'); }
+.deck-card[data-deck="challenge"] .deck-emblem-core { background-image: url('./assets/art/deck_challenge.webp'); }
+
+/* ---- 3-29 サイクルクリアの光（CLEARED! の後ろ） ---- */
+.art-clear-title { position: relative; }
+.art-clear-title::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 240px;
+  height: 240px;
+  transform: translate(-50%, -50%);
+  background: url('./assets/art/clear_burst.webp') center / contain no-repeat;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ---- 3-30 ゲームクリアのトロフィー ---- */
+.art-trophy.material-icons-round {
+  width: 72px;
+  height: 72px;
+  color: transparent !important;
+  overflow: hidden;
+  background: url('./assets/art/trophy.webp') center / contain no-repeat;
+}
+
+/* ---- 3-31 ゲームオーバーの背景 ---- */
+div.art-gameover {
+  background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.8)), url('./assets/art/gameover_bg.webp') center / cover no-repeat;
+}

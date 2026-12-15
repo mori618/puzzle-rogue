@@ -36,8 +36,8 @@ const NormalItemCard = ({ item, stars, onBuy, isBought, creditLimit = 0 }) => {
         onBuy(item, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
     };
     return (
-        <div className={`game-panel-cyber rounded-xl p-3 flex items-center transition-all ${isBought ? 'animate-purchase-success z-50' : ''}`}>
-            <div className={`w-14 h-14 ${(item.type === 'curse' || item.isCurse) ? 'token-card-curse' : (item.type === 'skill' ? 'token-card-skill' : 'token-card-passive')} flex-shrink-0 relative`}>
+        <div className={`game-panel-cyber rounded-xl p-3 flex items-center transition-all art-shop-card ${isBought ? 'animate-purchase-success z-50' : ''}`}>
+            <div className={`w-14 h-14 ${(item.type === 'curse' || item.isCurse) ? 'token-card-curse' : (item.type === 'skill' ? 'token-card-skill' : 'token-card-passive')} flex-shrink-0 relative`} data-rarity={(item.type === 'curse' || item.isCurse) ? undefined : (item.rarity || 1)}>
                 <div className="absolute inset-0 overflow-hidden">
                     {/* 属性バー */}
                     <div 
@@ -77,7 +77,7 @@ const NormalItemCard = ({ item, stars, onBuy, isBought, creditLimit = 0 }) => {
                 className={`px-3 py-1.5 flex flex-col items-center justify-center min-w-[72px] ${isAffordable ? 'btn-game-primary' : 'btn-game-cyber'}`}
             >
                 <span className="text-xs font-bold flex items-center gap-0.5">
-                    {item.price} <span className="material-icons-round text-[10px]">star</span>
+                    {item.price} <span className="material-icons-round text-[10px] art-star">star</span>
                 </span>
                 <span className="text-[10px] uppercase font-bold opacity-80">{isOnCredit ? '借金で買う' : (isAffordable ? '買う' : '★不足')}</span>
             </button>
@@ -156,7 +156,7 @@ const AwakeningCard = ({ icon, title, desc, price, stars, onBuy: onCardBuy, disa
                         <span>購入済み</span>
                     ) : (
                         <>
-                            <span className="material-icons-round text-gold text-sm">star</span>
+                            <span className="material-icons-round text-gold text-sm art-star">star</span>
                             <span>{price} で購入</span>
                             {!isAffordable && !disabled && <span className="text-[11px] opacity-70 ml-1">(★不足)</span>}
                         </>
@@ -254,7 +254,7 @@ const ShopScreen = ({
                             <span className="material-icons-round text-lg">pause</span>
                         </button>
                         <div className="flex items-center gap-1.5 bg-slate-950/60 border border-yellow-500/30 px-3 py-1.5 rounded-full relative shadow-inner text-yellow-400 font-bold text-sm">
-                            <span className="material-icons-round text-gold text-base animate-pulse">star</span>
+                            <span className="material-icons-round text-gold text-base animate-pulse art-star">star</span>
                             <span>{formatJapaneseNumber(stars)}</span>
                         </div>
                     </div>
@@ -416,7 +416,7 @@ const ShopScreen = ({
                                                     className={`w-full py-2.5 rounded-xl font-bold text-sm flex items-center justify-center space-x-2 active:scale-95 transition-transform ${isAffordable ? 'bg-purple-600 text-white shadow-md shadow-purple-900/50' : 'bg-surface-dark border border-white/10 text-slate-500 cursor-not-allowed'}`}
                                                 >
 
-                                                    <span className="material-icons-round text-gold text-sm">star</span>
+                                                    <span className="material-icons-round text-gold text-sm art-star">star</span>
                                                     <span>{item.price} で購入</span>
                                                     {!isAffordable && <span className="text-[11px] opacity-70 ml-1">(★不足)</span>}
                                                 </button>

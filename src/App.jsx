@@ -313,7 +313,7 @@ const App = () => {
         />
       )}
       {/* Mobile Container */}
-      <div className="w-full max-w-md h-full flex flex-col justify-between relative bg-background-dark shadow-2xl overflow-hidden">
+      <div className="w-full max-w-md h-full flex flex-col justify-between relative bg-background-dark shadow-2xl overflow-hidden art-battle">
         {/* Abstract Background Pattern */}
         <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
           <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-primary/30 to-transparent"></div>
@@ -776,6 +776,7 @@ const App = () => {
                                     {...tokenReorder.getSlotProps(t, 'active', globalSlot, isLocked)}
                                     className={`tk-slot tk-cir ${tokenReorder.drag && tokenReorder.drag.token === t ? 'tk-lifted' : ''} ${tokenReorder.drag?.kind === 'active' && tokenReorder.drag.overSlot === globalSlot && tokenReorder.drag.fromSlot !== globalSlot ? 'tk-drop-target' : ''} ${levelUpTokenId === (t?.instanceId || t?.id) ? 'animate-token-levelup z-50' : ''} ${isActiveSlot1Inactive ? 'opacity-60' : ''} ${containerClasses}`}
                                     style={t && !isLocked ? { '--p': `${ringPercent}%`, '--arc': getAttributeArc(t?.attributes) } : undefined}
+                                    data-rarity={t && !isLocked ? (t.rarity || 1) : undefined}
                                   >
                                     {isLocked ? (
                                       <span className="material-icons-round tk-ico">{isExpandable ? 'add' : 'lock'}</span>
@@ -860,7 +861,7 @@ const App = () => {
 
             {/* アスペクト比を維持するドロップ配置用グリッドコンテナ（cols/rows の比率で伸縮） */}
             {/* 横幅は「エリア幅」と「エリア高さ×縦横比」の小さいほう。縦が足りない端末では盤面ごと縮めて収める */}
-            <div className="mx-auto relative flex-shrink-0" style={{ aspectRatio: `${cols} / ${rows}`, width: `min(100cqw, calc(100cqh * ${cols} / ${rows}))` }}>
+            <div className="mx-auto relative flex-shrink-0 art-board-tray" data-grid={`${cols}x${rows}`} style={{ aspectRatio: `${cols} / ${rows}`, width: `min(100cqw, calc(100cqh * ${cols} / ${rows}))` }}>
 
               {/* レイヤー 1: パズルボード本体（PuzzleEngine がオーブを描画する DOM ターゲット） */}
               <div
@@ -908,7 +909,7 @@ const App = () => {
             {/* ======================================================== */}
             {turn > maxTurns && goalReached && !isGameOver && (
               <div className="absolute inset-0 z-20 bg-slate-900/95 backdrop-blur-sm flex flex-col items-center justify-center animate-fade-in px-8 text-center">
-                <h2 className="text-4xl text-yellow-400 font-black mb-2 tracking-widest font-display italic drop-shadow-glow w-full">
+                <h2 className="text-4xl text-yellow-400 font-black mb-2 tracking-widest font-display italic drop-shadow-glow w-full art-clear-title">
                   {isBeyondMode ? '∞ CLEARED!' : 'CLEARED!'}
                 </h2>
                 <p className="text-slate-300 text-sm mb-8 font-bold leading-relaxed">
@@ -1001,7 +1002,7 @@ const App = () => {
             {/* 4. ゲームオーバー時のオーバーレイ (Layer 3)                 */}
             {/* ======================================================== */}
             {isGameOver && (
-              <div className="absolute inset-0 z-30 bg-black/90 backdrop-blur-md flex flex-col items-center overflow-y-auto animate-fade-in px-8 py-6 text-center">
+              <div className="absolute inset-0 z-30 bg-black/90 backdrop-blur-md flex flex-col items-center overflow-y-auto animate-fade-in px-8 py-6 text-center art-gameover">
                 <span className="material-icons-round text-7xl text-red-500 mb-4 mt-auto animate-pulse drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]">broken_image</span>
                 <h2 className="text-4xl font-black font-display text-white mb-2 tracking-tighter">GAME OVER</h2>
                 <p className="text-slate-400 mb-6 text-sm font-medium">目標未達成...<br />リトライして再挑戦しよう</p>
@@ -1213,7 +1214,7 @@ const App = () => {
             <div className="absolute inset-0 z-[1100] bg-slate-950/98 backdrop-blur-xl animate-fade-in flex flex-col items-center justify-start overflow-y-auto custom-scrollbar pt-12 pb-24 px-6 select-none shadow-2xl">
               <div className="flex flex-col items-center mb-10 mt-4 shrink-0">
                 <div className="w-24 h-24 bg-yellow-400/20 rounded-full flex items-center justify-center mb-6 border border-yellow-400/30 shadow-[0_0_50px_rgba(250,204,21,0.3)]">
-                  <span className="material-icons-round text-6xl text-yellow-400 drop-shadow-glow animate-pulse-slow">emoji_events</span>
+                  <span className="material-icons-round text-6xl text-yellow-400 drop-shadow-glow animate-pulse-slow art-trophy">emoji_events</span>
                 </div>
                 <h1 className="text-5xl text-yellow-400 font-black tracking-widest font-display italic drop-shadow-glow text-center">ゲームクリア！</h1>
                 <p className="text-slate-500 text-[11px] font-black tracking-[0.3em] uppercase mt-2">全25サイクル達成</p>
