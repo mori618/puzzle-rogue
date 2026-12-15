@@ -212,6 +212,9 @@
   transform: translate(-50%, -50%);
   opacity: 0.55;
   background: url('./assets/art/clear_burst.webp') center / contain no-repeat;
+  /* 光の下半分は消して、すぐ下の「目標達成！」の文字の後ろに光が来ないようにする */
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 62%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 62%);
   z-index: -1;
   pointer-events: none;
 }
