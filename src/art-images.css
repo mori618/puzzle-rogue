@@ -44,7 +44,11 @@
 .art-board-tray[data-grid="6x5"]::before {
   content: "";
   position: absolute;
-  inset: -3.5%;
+  /* 絵の中のマス目（横4.3%〜95.7%、縦10%〜97.5%）がドロップの位置に重なるように広げる */
+  top: -11.4%;
+  bottom: -2.9%;
+  left: -4.7%;
+  right: -4.7%;
   background: url('./assets/art/board_tray.webp') center / 100% 100% no-repeat;
   pointer-events: none;
   z-index: 0;
@@ -127,13 +131,16 @@
 /* ---- 3-21 スターの印（所持スター・値段） ---- */
 .hud-star .material-icons-round,
 .art-star.material-icons-round {
-  width: 1.15em;
-  height: 1.15em;
+  width: 14px;
+  height: 14px;
+  font-size: 0 !important;
   color: transparent !important;
   overflow: hidden;
   background: url('./assets/art/star_coin.webp') center / contain no-repeat;
 }
-.hud-star .material-icons-round { font-size: 18px; width: 20px; height: 20px; }
+.hud-star .material-icons-round,
+.art-star.material-icons-round.text-base { width: 20px; height: 20px; }
+.art-star.material-icons-round.text-sm { width: 16px; height: 16px; }
 
 /* ---- 3-22 ショップのカードの板 ---- */
 .art-shop-card {
