@@ -191,6 +191,16 @@ const App = () => {
     onPickUp: () => soundManager.playSE(SE_IDS.DRAG_START),
   });
 
+  // 確認用（このブランチだけ）: ?screen=gameover|clear で画面を開く
+  React.useEffect(() => {
+    const screen = new URLSearchParams(window.location.search).get("screen");
+    if (!screen) return;
+    setShowTitle(false);
+    if (screen === "gameover") setIsGameOver(true);
+    if (screen === "clear") setShowGameClear(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (showDebug) {
     return <DebugScreen onClose={() => setShowDebug(false)} />;
   }
