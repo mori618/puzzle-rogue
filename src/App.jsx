@@ -1216,7 +1216,7 @@ const App = () => {
                   <span className="material-icons-round text-6xl text-yellow-400 drop-shadow-glow animate-pulse-slow">emoji_events</span>
                 </div>
                 <h1 className="text-5xl text-yellow-400 font-black tracking-widest font-display italic drop-shadow-glow text-center">ゲームクリア！</h1>
-                <p className="text-slate-500 text-[11px] font-black tracking-[0.3em] uppercase mt-2">全25サイクル達成</p>
+                <p className="text-slate-300 text-[11px] font-black tracking-[0.3em] uppercase mt-2">全25サイクル達成</p>
                 <div className="h-1 w-32 bg-gradient-to-r from-transparent via-yellow-400 to-transparent mt-4 rounded-full shadow-[0_0_15px_rgba(250,204,21,0.5)]"></div>
               </div>
 

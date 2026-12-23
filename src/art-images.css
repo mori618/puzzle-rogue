@@ -32,5 +32,5 @@ div.art-gameover {
 
 /* ---- 最終クリア（サイクル25）の背景（2026-11-24 の絵） ---- */
 div.art-gameclear {
-  background: linear-gradient(rgba(2, 6, 23, 0.7), rgba(2, 6, 23, 0.85)), url('./assets/art/gameclear_bg.webp') center / cover no-repeat;
+  background: linear-gradient(rgba(2, 6, 23, 0.55), rgba(2, 6, 23, 0.8)), url('./assets/art/gameclear_bg.webp') center / cover no-repeat;
 }
