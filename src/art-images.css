@@ -1,5 +1,6 @@
 /*
- * 生成した絵の差し替え（デッキの紋章 3-26〜3-28 と背景 3-04・3-31。2026-12-23 森さんの判断）
+ * 生成した絵の差し替え（デッキの紋章 3-26〜3-28 と背景 3-04。2026-12-23 森さんの判断）
+ * ゲームオーバーと最終クリアの背景は、2026-11-24 に作った絵（2026-12-23 森さんの判断）。
  * 番号は image-prompts の項目番号（3-01〜3-31）。
  * ブロックをまるごと消すと、その場所は元のCSSの見た目に戻ります。
  * 絵は src/assets/art/ にあります。
@@ -24,7 +25,12 @@
   background: #0f0a1e url('./assets/art/battle_bg.webp') center top / cover no-repeat;
 }
 
-/* ---- 3-31 ゲームオーバーの背景 ---- */
+/* ---- ゲームオーバーの背景（2026-11-24 の絵） ---- */
 div.art-gameover {
   background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.8)), url('./assets/art/gameover_bg.webp') center / cover no-repeat;
+}
+
+/* ---- 最終クリア（サイクル25）の背景（2026-11-24 の絵） ---- */
+div.art-gameclear {
+  background: linear-gradient(rgba(2, 6, 23, 0.55), rgba(2, 6, 23, 0.8)), url('./assets/art/gameclear_bg.webp') center / cover no-repeat;
 }
