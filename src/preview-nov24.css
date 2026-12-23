@@ -1,0 +1,17 @@
+/* 確認用（マージしない）: 11月24日に作った絵を ?pv=nov24 のときだけ当てる */
+.pv-nov24 div.art-gameover {
+  background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.8)), url('./assets/art/nov24/over_bg.webp') center / cover no-repeat;
+}
+.pv-nov24 div.pv-gameclear {
+  background: linear-gradient(rgba(2, 6, 23, 0.55), rgba(2, 6, 23, 0.8)), url('./assets/art/nov24/clear_bg.webp') center / cover no-repeat;
+}
+.pv-nov24 [data-rarity] {
+  clip-path: none;
+  background: center / 100% 100% no-repeat;
+  box-shadow: none;
+}
+.pv-nov24 [data-rarity]::before { inset: 16%; }
+.pv-nov24 [data-rarity="1"] { background-image: url('./assets/art/nov24/frame_1.webp'); }
+.pv-nov24 [data-rarity="2"] { background-image: url('./assets/art/nov24/frame_2.webp'); }
+.pv-nov24 [data-rarity="3"] { background-image: url('./assets/art/nov24/frame_3.webp'); }
+.pv-nov24 [data-rarity="4"] { background-image: url('./assets/art/nov24/frame_4.webp'); }

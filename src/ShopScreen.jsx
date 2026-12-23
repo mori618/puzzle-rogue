@@ -37,7 +37,7 @@ const NormalItemCard = ({ item, stars, onBuy, isBought, creditLimit = 0 }) => {
     };
     return (
         <div className={`game-panel-cyber rounded-xl p-3 flex items-center transition-all ${isBought ? 'animate-purchase-success z-50' : ''}`}>
-            <div className={`w-14 h-14 ${(item.type === 'curse' || item.isCurse) ? 'token-card-curse' : (item.type === 'skill' ? 'token-card-skill' : 'token-card-passive')} flex-shrink-0 relative`}>
+            <div className={`w-14 h-14 ${(item.type === 'curse' || item.isCurse) ? 'token-card-curse' : (item.type === 'skill' ? 'token-card-skill' : 'token-card-passive')} flex-shrink-0 relative`} data-rarity={item.rarity || 1}>
                 <div className="absolute inset-0 overflow-hidden">
                     {/* 属性バー */}
                     <div 
