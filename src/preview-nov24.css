@@ -6,7 +6,6 @@
   background: linear-gradient(rgba(2, 6, 23, 0.55), rgba(2, 6, 23, 0.8)), url('./assets/art/nov24/clear_bg.webp') center / cover no-repeat;
 }
 .pv-nov24 [data-rarity] {
-  clip-path: none;
   background: center / 100% 100% no-repeat;
   box-shadow: none;
 }
