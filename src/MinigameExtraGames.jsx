@@ -464,7 +464,7 @@ export const DoubleDiceGame = ({ state, onResolve }) => {
 // ハイアンドロー（勝つ限りダブルアップ。負けると積み上げた効果を全て失う）
 // ---------------------------------------------------------------------------
 const Card = ({ value, open, highlight }) => (
-  <div className={`w-14 h-20 rounded-lg flex items-center justify-center text-2xl font-black border-2 transition-all art-hl-card ${open ? 'is-open ' : ''}${highlight ? 'is-hl ' : ''}${open
+  <div className={`w-14 h-20 rounded-lg flex items-center justify-center text-2xl font-black border-2 transition-all ${open
     ? `bg-white text-slate-900 ${highlight ? 'border-amber-400' : 'border-slate-300'}`
     : 'border-amber-200/70 overflow-hidden'}`}
     style={open ? undefined : { backgroundImage: `url(${taiyakiUi('card_back')})`, backgroundSize: 'cover' }}

@@ -36,7 +36,7 @@ const HAND_LABEL = { rock: 'グー', scissors: 'チョキ', paper: 'パー' };
 // じゃんけんするたい焼き（手は吹き出しで出す）
 const JankenTaiyaki = ({ n, hand, label, flip }) => (
   <div className="flex flex-col items-center w-28">
-    <div className={`h-12 w-14 mb-1 rounded-2xl flex items-center justify-center art-janken-bubble ${hand ? 'is-open ' : ''}${hand ? 'bg-white/95 shadow animate-taiyaki-bounce' : 'bg-slate-900/50 text-slate-300 font-black'}`}>
+    <div className={`h-12 w-14 mb-1 rounded-2xl flex items-center justify-center ${hand ? 'bg-white/95 shadow animate-taiyaki-bounce' : 'bg-slate-900/50 text-slate-300 font-black'}`}>
       {hand ? <img src={taiyakiUi(`hand_${hand}`)} alt={HAND_LABEL[hand]} className="w-10 h-10 object-contain" style={flip ? { transform: 'scaleX(-1)' } : undefined} /> : '？'}
     </div>
     <TaiyakiImg n={n} className="w-24 h-24 animate-taiyaki-bounce" style={flip ? { transform: 'scaleX(-1)' } : undefined} />
@@ -250,7 +250,7 @@ const TargetGame = ({ state, onResolve }) => {
   return (
     <div className="flex flex-col gap-4">
       <div
-        className="relative mx-auto w-80 aspect-square max-w-full rounded-xl border-2 border-amber-900/60 overflow-hidden select-none art-target"
+        className="relative mx-auto w-80 aspect-square max-w-full rounded-xl border-2 border-amber-900/60 overflow-hidden select-none"
         onPointerDown={fire}
         style={sceneBg('bg_table', { touchAction: 'manipulation' })}
       >
@@ -264,7 +264,6 @@ const TargetGame = ({ state, onResolve }) => {
           <div
             key={r}
             className={`absolute rounded-full ${cls}`}
-            data-ring={r}
             style={{ width: `${r * 80}%`, height: `${r * 80}%`, left: `${50 - r * 40}%`, top: `${50 - r * 40}%` }}
           />
         ))}
