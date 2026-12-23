@@ -313,7 +313,7 @@ const App = () => {
         />
       )}
       {/* Mobile Container */}
-      <div className="w-full max-w-md h-full flex flex-col justify-between relative bg-background-dark shadow-2xl overflow-hidden">
+      <div className="w-full max-w-md h-full flex flex-col justify-between relative bg-background-dark shadow-2xl overflow-hidden art-battle">
         {/* Abstract Background Pattern */}
         <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
           <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-primary/30 to-transparent"></div>
@@ -1001,7 +1001,7 @@ const App = () => {
             {/* 4. ゲームオーバー時のオーバーレイ (Layer 3)                 */}
             {/* ======================================================== */}
             {isGameOver && (
-              <div className="absolute inset-0 z-30 bg-black/90 backdrop-blur-md flex flex-col items-center overflow-y-auto animate-fade-in px-8 py-6 text-center">
+              <div className="absolute inset-0 z-30 bg-black/90 backdrop-blur-md flex flex-col items-center overflow-y-auto animate-fade-in px-8 py-6 text-center art-gameover">
                 <span className="material-icons-round text-7xl text-red-500 mb-4 mt-auto animate-pulse drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]">broken_image</span>
                 <h2 className="text-4xl font-black font-display text-white mb-2 tracking-tighter">GAME OVER</h2>
                 <p className="text-slate-400 mb-6 text-sm font-medium">目標未達成...<br />リトライして再挑戦しよう</p>

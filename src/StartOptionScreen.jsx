@@ -96,6 +96,7 @@ const StartOptionScreen = ({ onSelect, onBack, hasSaveData }) => {
               aria-label={`${d.name}（${d.tag}）で始める`}
               className={`deck-card ${picked === d.id ? 'is-picked' : ''} ${picked && picked !== d.id ? 'is-dimmed' : ''}`}
               style={{ '--c1': d.c1, '--c2': d.c2, '--glow': d.glow, '--i': i }}
+              data-deck={d.id}
             >
               {/* 背景の大きな紋章・斜線・光の筋 */}
               <span className="deck-card-watermark material-icons-round" aria-hidden="true">{d.icon}</span>

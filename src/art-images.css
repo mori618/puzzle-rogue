@@ -1,0 +1,30 @@
+/*
+ * 生成した絵の差し替え（デッキの紋章 3-26〜3-28 と背景 3-04・3-31。2026-12-23 森さんの判断）
+ * 番号は image-prompts の項目番号（3-01〜3-31）。
+ * ブロックをまるごと消すと、その場所は元のCSSの見た目に戻ります。
+ * 絵は src/assets/art/ にあります。
+ */
+
+/* ---- 3-26〜3-28 デッキの紋章 ---- */
+.deck-card[data-deck] .deck-emblem-core {
+  background: transparent center / contain no-repeat;
+  box-shadow: none;
+  transform: none;
+  width: 60px;
+  height: 60px;
+  filter: drop-shadow(0 0 10px var(--glow));
+}
+.deck-card[data-deck] .deck-emblem-core .material-icons-round { visibility: hidden; }
+.deck-card[data-deck="safety"] .deck-emblem-core { background-image: url('./assets/art/deck_safety.webp'); }
+.deck-card[data-deck="solid"] .deck-emblem-core { background-image: url('./assets/art/deck_solid.webp'); }
+.deck-card[data-deck="challenge"] .deck-emblem-core { background-image: url('./assets/art/deck_challenge.webp'); }
+
+/* ---- 3-04 バトル画面の背景 ---- */
+.art-battle {
+  background: #0f0a1e url('./assets/art/battle_bg.webp') center top / cover no-repeat;
+}
+
+/* ---- 3-31 ゲームオーバーの背景 ---- */
+div.art-gameover {
+  background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.8)), url('./assets/art/gameover_bg.webp') center / cover no-repeat;
+}
