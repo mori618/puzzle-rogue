@@ -16,6 +16,13 @@ class SoundManager {
     this.audioContext = null;
     this.sePool = {}; // SE再生用のキャッシュプール
     this.maxPoolSize = 4; // 同一SEの最大同時プール数
+
+    // 裏で流している YouTube などを止めないよう、ほかの音と混ざる種類にする（iPhone はマナーモードだと鳴らない）
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'ambient';
+    } catch {
+      // 対応していないブラウザではそのまま
+    }
   }
 
   /** AudioContextの初期化（ブラウザの制限によりユーザー操作後に必要） */
