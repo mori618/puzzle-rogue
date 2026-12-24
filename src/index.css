@@ -2387,6 +2387,7 @@ button:disabled {
   color: #fca5a5; display: flex; align-items: center; justify-content: center; gap: 6px;
   font-size: 14px; font-weight: 700;
 }
+.pause-sheet-version { font-size: 11px; text-align: center; color: #94a3b8; }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .animate-sheet-up { animation: sheet-up 0.25s ease-out; }
 @media (prefers-reduced-motion: reduce) { .animate-sheet-up { animation: none; } }

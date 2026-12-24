@@ -61,6 +61,8 @@ const PauseScreen = ({ onResume, onTitle, onHelp, onStats, onCredits, onSettings
                     <span className="material-icons-round">home</span>
                     タイトルに戻る
                 </button>
+
+                <p className="pause-sheet-version">バージョン 1.0.0</p>
             </div>
         </div>
     );
