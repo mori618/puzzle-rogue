@@ -25,6 +25,7 @@ import { buildTurnBreakdown } from '../engine/turnBreakdown.js';
 import { getMoveTimeRhythmEffect } from '../utils/moveTimeRhythm.js';
 import playLog, { compactToken, compactTokens, compactBuffs } from '../utils/playLogger.js';
 import { safeSetItem, safeRemoveItem } from '../utils/safeStorage.js';
+import { isUnstartedSave } from '../utils/saveData.js';
 import { describeRewards, isPenaltyReward, getMinigameProgressUpdates, getGambleLuxuryChance, rollGambleLuxury } from '../utils/minigames.js';
 import { FISHING_TOKEN_IDS, TITLE_TAGS, tagTitleProgressKey } from '../constants/titlesExtra.js';
 import soundManager from '../utils/SoundManager';
@@ -70,7 +71,9 @@ export const useGameState = () => {
   const [savedData] = useState(() => {
     try {
       const data = localStorage.getItem(SAVE_KEY);
-      return data ? JSON.parse(data) : null;
+      const parsed = data ? JSON.parse(data) : null;
+      // デッキを選ぶ前に保存された空のセーブは、途中データとして扱わない
+      return isUnstartedSave(parsed) ? null : parsed;
     } catch (e) {
       console.error("Failed to parse saved data from localStorage:", e);
       return null;
@@ -80,6 +83,8 @@ export const useGameState = () => {
   // Game State
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasSaveData, setHasSaveData] = useState(!!savedData);
+  // デッキを選んで始めたランがあるか。無い間（初回起動・リトライのデッキ選択中）はセーブしない
+  const [isRunStarted, setIsRunStarted] = useState(!!savedData);
   const [tokens, setTokens] = useState(() => savedData?.tokens || Array(6).fill(null));
   const [sandsOfTimeSeconds, setSandsOfTimeSeconds] = useState(() => savedData?.sandsOfTimeSeconds || 0);
   const [isGameOver, setIsGameOver] = useState(() => savedData?.isGameOver || false);
@@ -755,6 +760,9 @@ export const useGameState = () => {
       return;
     }
 
+    // デッキを選ぶ前の初期状態は保存しない（「続きから」が空のデッキで始まるのを防ぐ）
+    if (!isRunStarted) return;
+
     const saveObj = {
       turn,
       cycleTotalCombo,
@@ -784,7 +792,7 @@ export const useGameState = () => {
       setHasSaveData(true);
     }
 
-  }, [turn, cycleTotalCombo, target, goalReached, stars, tokens, isGameOver, isLoaded, totalPurchases, totalStarsSpent, sandsOfTimeSeconds, shopRerollBasePrice, shopRerollPrice, currentRunTotalCombo, shopItems, savedBoard, isEnchantShopUnlocked, tokenSlotExpansionCount, titleSwitchCount, freeRerolls, isAwakeningLevelUpBought, currentRunStats, isPracticeMode, showTitle]);
+  }, [turn, cycleTotalCombo, target, goalReached, stars, tokens, isGameOver, isLoaded, totalPurchases, totalStarsSpent, sandsOfTimeSeconds, shopRerollBasePrice, shopRerollPrice, currentRunTotalCombo, shopItems, savedBoard, isEnchantShopUnlocked, tokenSlotExpansionCount, titleSwitchCount, freeRerolls, isAwakeningLevelUpBought, currentRunStats, isPracticeMode, showTitle, isRunStarted]);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -4141,6 +4149,7 @@ export const useGameState = () => {
     setShopItems([]);
     setSavedBoard(null);
     setHasSaveData(false);
+    setIsRunStarted(false);
     setIsEnchantShopUnlocked(false);
     setTokenSlotExpansionCount(0);
     setTitleSwitchCount(0);
@@ -4170,6 +4179,7 @@ export const useGameState = () => {
       settings,
     });
     resetGame();
+    setIsRunStarted(true);
     setShowStartOption(false);
     setShowTitle(false);
 
