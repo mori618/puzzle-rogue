@@ -265,8 +265,8 @@ const App = () => {
         onSettings={() => setShowSettings(true)}
         onEncyclopedia={() => setShowEncyclopedia(true)}
         onPractice={handleStartPractice}
-        onUIPreview={() => setShowUIPreview(true)}
-        onDebug={() => setShowDebug(true)}
+        onUIPreview={debugMode ? () => setShowUIPreview(true) : undefined}
+        onDebug={debugMode ? () => setShowDebug(true) : undefined}
       />
     );
   }
